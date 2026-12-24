@@ -28,6 +28,15 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     il = np.where(l == lmax, il0 - 1, il0)
     ir = np.where(r == rmax, ir0 - 1, ir0)
 
+    # At a grid vertex, flooring all three coordinates leaves their sum
+    # at gridsize. Pick an adjacent upward triangle (sum gridsize - 1),
+    # stepping back along r, or along l on the r = 0 edge. The three
+    # outer corners have already been handled above.
+    vertex = ((ft == it) & (fl == il) & (fr == ir)
+              & (it + il + ir == gridsize))
+    il = np.where(vertex & (ir == 0), il - 1, il)
+    ir = np.where(vertex & (ir > 0), ir - 1, ir)
+
     return st, sl, sr, it, il, ir
 
 

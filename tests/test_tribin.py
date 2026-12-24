@@ -128,3 +128,19 @@ def test_ndarray_cast():
     fig = plt.figure()
     ax = fig.add_subplot(projection="ternary")
     ax.tribin(tn0, tn1, tn2, gridsize=10, edgecolors="none")
+
+
+def test_grid_vertices():
+    """Points on grid vertices must each belong to one triangle (#16)."""
+    fig = plt.figure()
+    try:
+        ax = fig.add_subplot(projection="ternary")
+        t = np.array([0., .25, .25])
+        l = np.array([.25, .75, .25])
+        r = np.array([.75, 0., .5])
+        bins = ax.tribin(t, l, r, gridsize=4, bins="log")
+        counts = np.zeros(16)
+        counts[[8, 3, 4]] = 1
+        np.testing.assert_array_equal(bins.get_array(), counts)
+    finally:
+        plt.close(fig)
