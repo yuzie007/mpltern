@@ -1,4 +1,3 @@
-import itertools
 from math import gamma
 
 import numpy as np
@@ -29,6 +28,26 @@ def get_scatter_points(n=201, seed=19680801):
     return tn0, tn1, tn2
 
 
+def get_integer_triangular_grid(gridsize=10):
+    """Triangular grid in integer ternary coordinates.
+
+    Parameters
+    ----------
+    gridsize : int, optional
+        Number of intervals along one ternary axis, by default 10
+
+    Returns
+    -------
+    (t, l, r) : tuple[np.ndarray]
+        Integer ternary coordinates, which sum to ``gridsize`` at each point.
+    """
+    g = gridsize
+    # top axis in descending order to start from the top point
+    points = [(t, l, g - t - l) for t in range(g, -1, -1) for l in range(g - t, -1, -1)]
+    points = np.array(points, dtype=int)
+    return points[:, 0], points[:, 1], points[:, 2]
+
+
 def get_triangular_grid(n=11, prec=1e-6):
     """Triangular grid
 
@@ -44,15 +63,9 @@ def get_triangular_grid(n=11, prec=1e-6):
     (t, l, r) : tuple[np.ndarray]
         Ternary coordinates.
     """
-    # top axis in descending order to start from the top point
-    t = np.linspace(1, 0, n)
-    points = []
-    for tmp in itertools.product(t, repeat=3):
-        if abs(sum(tmp) - 1.0) > prec:
-            continue
-        points.append(tmp)
-    points = np.array(points)
-    return points[:, 0], points[:, 1], points[:, 2]
+    gridsize = n - 1
+    t, l, r = get_integer_triangular_grid(gridsize)
+    return t / gridsize, l / gridsize, r / gridsize
 
 
 def get_shanon_entropies(n=61, prec=1e-6):
