@@ -20,15 +20,30 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     il0 = np.floor(fl).astype(int)
     ir0 = np.floor(fr).astype(int)
 
-    # Using digitize, values that fall on an edge are put in the right bin.
-    # For the rightmost bin, we want values equal to the right edge to be
-    # counted in the last bin, and not as an outlier.
-    # https://numpy.org/doc/stable/reference/generated/numpy.histogramdd.html
-    it = np.where(t == tmax, it0 - 1, it0)
-    il = np.where(l == lmax, il0 - 1, il0)
-    ir = np.where(r == rmax, ir0 - 1, ir0)
+    it, il, ir = _assign_vertices(it0, il0, ir0, gridsize)
 
     return st, sl, sr, it, il, ir
+
+
+def _assign_vertices(it, il, ir, gridsize: int):
+    """Assign points on grid vertices to one of the adjacent triangles.
+
+    The floored coordinates sum to ``gridsize - 1`` in upward triangles
+    (including their edges) and to ``gridsize - 2`` in downward triangles.
+    On a grid vertex, they sum to ``gridsize`` and thus match neither.
+
+    Such a point is moved one step back along the axis with the largest index,
+    i.e., into an upward triangle. If two axes tie for the largest, it is moved
+    along both, i.e., into a downward triangle. This is symmetric with respect
+    to the three axes and includes the corners of the whole triangle.
+    """
+    is_vertex = it + il + ir == gridsize
+    imax = np.maximum(np.maximum(it, il), ir)
+    step_t = is_vertex & (it == imax)
+    step_l = is_vertex & (il == imax)
+    step_r = is_vertex & (ir == imax)
+
+    return it - step_t, il - step_l, ir - step_r
 
 
 def ternary_to_serial(gridsize: int, it: int, il: int, ir: int) -> int:
