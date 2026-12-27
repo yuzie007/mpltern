@@ -4,7 +4,11 @@ import os
 import numpy as np
 import pytest
 
-from mpltern.datasets import get_dirichlet_pdfs, get_triangular_grid
+from mpltern.datasets import (
+    get_dirichlet_pdfs,
+    get_shanon_entropies,
+    get_triangular_grid,
+)
 
 triangular_grids = {
     2: (
@@ -41,3 +45,12 @@ def test_get_dirichlet_pdfs(alpha):
     np.testing.assert_allclose(tn1, tn1_ref)
     np.testing.assert_allclose(tn2, tn2_ref)
     np.testing.assert_allclose(pdfs, pdfs_ref)
+
+
+@pytest.mark.parametrize(
+    "func", [get_triangular_grid, get_shanon_entropies, get_dirichlet_pdfs]
+)
+def test_prec(func):
+    """Test if `FutureWarning` is raised when `prec` is specified."""
+    with pytest.warns(FutureWarning, match="prec"):
+        func(n=2, prec=1e-6)

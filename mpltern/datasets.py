@@ -1,6 +1,14 @@
+import warnings
 from math import gamma
 
 import numpy as np
+
+
+def _warn_prec(prec):
+    """Warn if the unused parameter ``prec`` is specified."""
+    if prec is not None:
+        msg = "`prec` is no longer used and will be removed in the future."
+        warnings.warn(msg, FutureWarning, stacklevel=3)
 
 
 def get_spiral(constant=1.0):
@@ -48,7 +56,7 @@ def get_integer_triangular_grid(gridsize=10):
     return points[:, 0], points[:, 1], points[:, 2]
 
 
-def get_triangular_grid(n=11, prec=1e-6):
+def get_triangular_grid(n=11, prec=None):
     """Triangular grid
 
     Parameters
@@ -56,19 +64,20 @@ def get_triangular_grid(n=11, prec=1e-6):
     n : int, optional
         Number of grid points along one ternary axis, by default 11
     prec : float, optional
-        Tolerance for triangular points, by default 1e-6
+        Unused and will be removed in the future.
 
     Returns
     -------
     (t, l, r) : tuple[np.ndarray]
         Ternary coordinates.
     """
+    _warn_prec(prec)
     gridsize = n - 1
     t, l, r = get_integer_triangular_grid(gridsize)
     return t / gridsize, l / gridsize, r / gridsize
 
 
-def get_shanon_entropies(n=61, prec=1e-6):
+def get_shanon_entropies(n=61, prec=None):
     """Shanon entropy
 
     https://en.wikipedia.org/wiki/Entropy_(information_theory)
@@ -77,16 +86,17 @@ def get_shanon_entropies(n=61, prec=1e-6):
     ----------
     n : int
         Number of points for each coordinate, by default 61
-    prec : float
-        Tolerance for triangular points, by default 1e-6
+    prec : float, optional
+        Unused and will be removed in the future.
     """
-    tn0, tn1, tn2 = get_triangular_grid(n, prec)
+    _warn_prec(prec)
+    tn0, tn1, tn2 = get_triangular_grid(n)
     # The following works even when y == 0.
     entropies = -1.0 * (np.log(tn0**tn0) + np.log(tn1**tn1) + np.log(tn2**tn2))
     return tn0, tn1, tn2, entropies
 
 
-def get_dirichlet_pdfs(n=61, alpha=(1.0, 1.0, 1.0), prec=1e-6):
+def get_dirichlet_pdfs(n=61, alpha=(1.0, 1.0, 1.0), prec=None):
     """Probability density function of the Dirichlet distribution
 
     https://en.wikipedia.org/wiki/Dirichlet_distribution
@@ -96,10 +106,11 @@ def get_dirichlet_pdfs(n=61, alpha=(1.0, 1.0, 1.0), prec=1e-6):
     n : int
         Number of points for each coordinate, by default 61
     alpha : by default (1.0, 1.0, 1.0)
-    prec : float
-        Tolerance for triangular points, by default 1e-6
+    prec : float, optional
+        Unused and will be removed in the future.
     """
-    tn0, tn1, tn2 = get_triangular_grid(n, prec)
+    _warn_prec(prec)
+    tn0, tn1, tn2 = get_triangular_grid(n)
     x = np.stack((tn0, tn1, tn2), axis=-1)
     alpha = np.array(alpha)
     c = gamma(np.sum(alpha)) / np.prod([gamma(_) for _ in alpha])
