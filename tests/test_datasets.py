@@ -3,9 +3,29 @@ import os
 
 import numpy as np
 import pytest
-from mpltern.datasets import get_dirichlet_pdfs
+
+from mpltern.datasets import get_dirichlet_pdfs, get_triangular_grid
+
+triangular_grids = {
+    2: (
+        (1.0, 0.0, 0.0),
+        (0.0, 1.0, 0.0),
+        (0.0, 0.0, 1.0),
+    ),
+    3: (
+        (1.0, 0.5, 0.5, 0.0, 0.0, 0.0),
+        (0.0, 0.5, 0.0, 1.0, 0.5, 0.0),
+        (0.0, 0.0, 0.5, 0.0, 0.5, 1.0),
+    )
+}
 
 alphas = ((1.5, 1.5, 1.5), (5.0, 5.0, 5.0), (1.0, 2.0, 2.0), (2.0, 4.0, 8.0))
+
+
+@pytest.mark.parametrize("n", [2, 3])
+def test_get_triangular_grid(n):
+    """Test if the points on the triangular grid are given correctly."""
+    np.testing.assert_array_equal(get_triangular_grid(n), triangular_grids[n])
 
 
 @pytest.mark.parametrize("alpha", alphas)
