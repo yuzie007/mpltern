@@ -16,10 +16,27 @@ These options matter mostly for data on a regular grid.
 For continuously distributed data, points are rarely exactly on the vertices.
 """
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.ticker import MultipleLocator
 
 import mpltern
 from mpltern.datasets import get_integer_triangular_grid
+from mpltern.tribin_helpers import calc_ternary_indices
+
+
+# This uses an internal function of mpltern only for illustration.
+def draw_arrows(ax, t, l, r, gridsize, **kwargs):
+    """Draw arrows from vertices to the centers of the selected triangles."""
+    extent = (0, gridsize, 0, gridsize, 0, gridsize)
+    indices = calc_ternary_indices(t, l, r, gridsize, extent, **kwargs)[3:]
+    shift = (gridsize - sum(indices)) / 3  # from the indices to the center
+    dt, dl, dr = (i + shift - x for i, x in zip(indices, (t, l, r)))
+    ax.quiver(
+        t, l, r, dt, dl, dr, color="C3",
+        angles="xy", scale_units="xy", scale=1, width=0.008,
+        clip_on=False, zorder=3,
+    )
+
 
 # %%
 # ``vertex_step_back``
@@ -27,6 +44,7 @@ from mpltern.datasets import get_integer_triangular_grid
 #
 # With ``ternary_sum`` equal to ``gridsize``, the vertices have integer coordinates.
 # Below, one point is put on each vertex.
+# The arrows indicate the triangles in which the points are counted.
 #
 # - ``"largest"`` (default) mostly selects upward triangles.
 # - ``"above-smallest"`` mostly selects downward triangles.
@@ -47,6 +65,7 @@ for i, vertex_step_back in enumerate(["largest", "above-smallest"]):
         cmap="Blues", vmin=0, vmax=3, edgecolors="k",
     )
     ax.scatter(t, l, r, color="C3", clip_on=False, zorder=3)
+    draw_arrows(ax, t, l, r, gridsize, vertex_step_back=vertex_step_back)
     ax.set_title(f'vertex_step_back="{vertex_step_back}"', pad=42)
     for axis in [ax.taxis, ax.laxis, ax.raxis]:
         axis.set_major_locator(MultipleLocator(1))
@@ -67,6 +86,7 @@ plt.show()
 # Below, only one point is put on the center.
 
 gridsize = 3
+t = l = r = np.array([1])
 
 fig = plt.figure(figsize=(10.8, 8.8))
 fig.subplots_adjust(left=0.075, right=0.925, hspace=0.75, wspace=0.25)
@@ -76,12 +96,17 @@ for i, vertex_step_back in enumerate(["largest", "above-smallest"]):
         k = 3 * i + j + 1
         ax = fig.add_subplot(2, 3, k, projection="ternary", ternary_sum=gridsize)
         ax.tribin(
-            [1], [1], [1], gridsize=gridsize,
+            t, l, r, gridsize=gridsize,
             vertex_step_back=vertex_step_back,
             center_tiebreaker=center_tiebreaker,
             cmap="Blues", vmin=0, vmax=3, edgecolors="k",
         )
-        ax.scatter([1], [1], [1], color="C3", zorder=3)
+        ax.scatter(t, l, r, color="C3", zorder=3)
+        draw_arrows(
+            ax, t, l, r, gridsize,
+            vertex_step_back=vertex_step_back,
+            center_tiebreaker=center_tiebreaker,
+        )
         ax.set_title(f'"{vertex_step_back}", "{center_tiebreaker}"', pad=42)
         for axis in [ax.taxis, ax.laxis, ax.raxis]:
             axis.set_major_locator(MultipleLocator(1))
