@@ -1,0 +1,30 @@
+mpltern 1.1.0 (2026-XX-XX)
+==========================
+
+**Matplotlib 3.4.0-3.11.x**
+
+What's new
+----------
+
+``tribin`` for points on grid vertices
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``ax.tribin`` could raise ``IndexError`` or count points in wrong triangles
+when they are exactly on vertices of the triangular grid.
+Such points are now assigned to one of the adjacent triangles as symmetrically
+as possible, which can be controlled by the new options ``vertex_step_back``
+and ``center_tiebreaker``.
+See :doc:`gallery <../gallery/statistics/21.tribin_vertices>`.
+
+``get_integer_triangular_grid``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``mpltern.datasets.get_integer_triangular_grid`` is added to make a triangular
+grid with integer coordinates, i.e., without rounding errors.
+
+API changes
+-----------
+
+The ``prec`` parameter of ``get_triangular_grid``, ``get_shanon_entropies``,
+and ``get_dirichlet_pdfs`` in ``mpltern.datasets`` is no longer used and is
+deprecated. Specifying it raises ``FutureWarning``.
