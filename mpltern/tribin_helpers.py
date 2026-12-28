@@ -2,7 +2,14 @@ import numpy as np
 from typing import Sequence
 
 
-def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
+def calc_ternary_indices(
+    t,
+    l,
+    r,
+    gridsize: int,
+    extent: Sequence[float],
+    vertex_step_back: str = "largest",
+):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
     # side lengths along ternary axes
@@ -20,28 +27,39 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     il0 = np.floor(fl).astype(int)
     ir0 = np.floor(fr).astype(int)
 
-    it, il, ir = _assign_vertices(it0, il0, ir0, gridsize)
+    it, il, ir = _assign_vertices(it0, il0, ir0, gridsize, vertex_step_back)
 
     return st, sl, sr, it, il, ir
 
 
-def _assign_vertices(it, il, ir, gridsize: int):
+def _assign_vertices(it, il, ir, gridsize: int, step_back: str):
     """Assign points on grid vertices to one of the adjacent triangles.
 
     The floored coordinates sum to ``gridsize - 1`` in upward triangles
     (including their edges) and to ``gridsize - 2`` in downward triangles.
     On a grid vertex, they sum to ``gridsize`` and thus match neither.
 
-    Such a point is moved one step back along the axis with the largest index,
-    i.e., into an upward triangle. If two axes tie for the largest, it is moved
-    along both, i.e., into a downward triangle. This is symmetric with respect
-    to the three axes and includes the corners of the whole triangle.
+    Such a point is moved one step back along one axis, i.e., into an upward
+    triangle, or along two axes, i.e., into a downward triangle. The axes are
+    selected according to ``step_back``.
+
+    - "largest": the axis with the largest index, or both if two axes tie.
+    - "above-smallest": all the axes with indices above the smallest one.
+
+    The options differ only when all the three indices are different. Both are
+    symmetric with respect to the three axes and include the corners of the
+    whole triangle.
     """
     is_vertex = it + il + ir == gridsize
-    imax = np.maximum(np.maximum(it, il), ir)
-    step_t = is_vertex & (it == imax)
-    step_l = is_vertex & (il == imax)
-    step_r = is_vertex & (ir == imax)
+    if step_back == "largest":
+        threshold = np.maximum(np.maximum(it, il), ir)
+    elif step_back == "above-smallest":
+        threshold = np.minimum(np.minimum(it, il), ir) + 1
+    else:
+        raise ValueError(f"Unknown step_back: {step_back!r}")
+    step_t = is_vertex & (it >= threshold)
+    step_l = is_vertex & (il >= threshold)
+    step_r = is_vertex & (ir >= threshold)
 
     return it - step_t, il - step_l, ir - step_r
 
