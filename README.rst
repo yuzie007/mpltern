@@ -78,8 +78,8 @@ based on `Matplotlib`_ specifically designed for
           :target: https://mpltern.readthedocs.io/en/latest/gallery/introductory/02.contour.html
      - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_03.pseudocolor_001.svg
           :target: https://mpltern.readthedocs.io/en/latest/gallery/introductory/03.pseudocolor.html
-   * - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_with_scatter_001.svg
-          :target: https://mpltern.readthedocs.io/en/latest/gallery/statistics/with_scatter.html
+   * - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_10.with_scatter_001.svg
+          :target: https://mpltern.readthedocs.io/en/latest/gallery/statistics/10.with_scatter.html
      - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_10.tick_position_001.svg
           :target: https://mpltern.readthedocs.io/en/latest/gallery/axis_and_tick/10.tick_position.html
 
