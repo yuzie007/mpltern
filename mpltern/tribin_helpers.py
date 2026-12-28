@@ -9,6 +9,7 @@ def calc_ternary_indices(
     gridsize: int,
     extent: Sequence[float],
     vertex_step_back: str = "largest",
+    center_tiebreaker: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
@@ -27,12 +28,20 @@ def calc_ternary_indices(
     il0 = np.floor(fl).astype(int)
     ir0 = np.floor(fr).astype(int)
 
-    it, il, ir = _assign_vertices(it0, il0, ir0, gridsize, vertex_step_back)
+    it, il, ir = _assign_vertices(
+        it0, il0, ir0, gridsize, vertex_step_back, center_tiebreaker)
 
     return st, sl, sr, it, il, ir
 
 
-def _assign_vertices(it, il, ir, gridsize: int, step_back: str):
+def _assign_vertices(
+    it,
+    il,
+    ir,
+    gridsize: int,
+    step_back: str,
+    center_tiebreaker: str,
+):
     """Assign points on grid vertices to one of the adjacent triangles.
 
     The floored coordinates sum to ``gridsize - 1`` in upward triangles
@@ -49,17 +58,27 @@ def _assign_vertices(it, il, ir, gridsize: int, step_back: str):
     The options differ only when all the three indices are different. Both are
     symmetric with respect to the three axes and include the corners of the
     whole triangle.
+
+    The only exception is the center, where all the three indices are equal.
+    There, the point is moved along the two axes other than
+    ``center_tiebreaker`` for "largest" and along ``center_tiebreaker`` for
+    "above-smallest", i.e., into a downward and an upward triangle,
+    respectively, which are the ones not selected for the surrounding vertices.
     """
     is_vertex = it + il + ir == gridsize
+    is_center = is_vertex & (it == il) & (il == ir)
+
     if step_back == "largest":
         threshold = np.maximum(np.maximum(it, il), ir)
+        center_steps = [axis != center_tiebreaker for axis in "tlr"]
     elif step_back == "above-smallest":
         threshold = np.minimum(np.minimum(it, il), ir) + 1
+        center_steps = [axis == center_tiebreaker for axis in "tlr"]
     else:
         raise ValueError(f"Unknown step_back: {step_back!r}")
-    step_t = is_vertex & (it >= threshold)
-    step_l = is_vertex & (il >= threshold)
-    step_r = is_vertex & (ir >= threshold)
+    step_t = np.where(is_center, center_steps[0], is_vertex & (it >= threshold))
+    step_l = np.where(is_center, center_steps[1], is_vertex & (il >= threshold))
+    step_r = np.where(is_center, center_steps[2], is_vertex & (ir >= threshold))
 
     return it - step_t, il - step_l, ir - step_r
 
