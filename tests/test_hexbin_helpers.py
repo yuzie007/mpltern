@@ -6,6 +6,21 @@ import pytest
 from mpltern import hexbin_helpers
 from mpltern.datasets import get_integer_triangular_grid
 
+# hexagons that the center is assigned to
+centers = (
+    # gridsize, center_tiebreaker, expected
+    (4, "t", (2, 1, 1)),
+    (4, "l", (1, 2, 1)),
+    (4, "r", (1, 1, 2)),
+    (5, "t", (1, 2, 2)),
+    (5, "l", (2, 1, 2)),
+    (5, "r", (2, 2, 1)),
+    # The center is not on a vertex but on the center of a hexagon.
+    (6, "t", (2, 2, 2)),
+    (6, "l", (2, 2, 2)),
+    (6, "r", (2, 2, 2)),
+)
+
 
 @pytest.mark.parametrize("gridsize", [5, 6])
 def test_edge_midpoints(gridsize: int) -> None:
@@ -51,6 +66,19 @@ def test_vertices(gridsize: int, center: tuple[int, int, int]) -> None:
     counts_ref = 2 - (centers == 0).sum(axis=0)
     counts_ref[hexbin_helpers.ternary_to_serial(gridsize, *center)] += 1
     np.testing.assert_array_equal(counts, counts_ref)
+
+
+@pytest.mark.parametrize("gridsize, tiebreaker, expected", centers)
+def test_center_tiebreaker(
+    gridsize: int,
+    tiebreaker: str,
+    expected: tuple[int, int, int],
+) -> None:
+    """Test if the point on the center is assigned to the correct hexagon."""
+    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+        *np.ones((3, 1)), gridsize, (0, 3, 0, 3, 0, 3),
+        center_tiebreaker=tiebreaker)
+    np.testing.assert_array_equal(np.ravel(indices), expected)
 
 
 def test_calc_serial_index_of_hexagons():

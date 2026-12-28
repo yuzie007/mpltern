@@ -312,7 +312,7 @@ class TernaryAxes(TernaryAxesBase):
                cmap=None, norm=None, vmin=None, vmax=None,
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
-               **kwargs):
+               *, center_tiebreaker='t', **kwargs):
         """
         Make a 2D hexagonal binning plot of points *t*, *l*, *r*.
 
@@ -364,6 +364,12 @@ class TernaryAxes(TernaryAxesBase):
         extent : 6-tuple of float, default: *None*
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
             The default assigns the limits based on *tlim*, *llim*, *rlim*.
+
+        center_tiebreaker : {'t', 'l', 'r'}, default: 't'
+            Axis to break the tie for points exactly on the center, where three
+            hexagons meet. The hexagon on the line through the center and the
+            corner for this axis is selected. This matters only if *gridsize*
+            is not a multiple of 3; otherwise, the center is inside a hexagon.
 
         Returns
         -------
@@ -422,6 +428,9 @@ class TernaryAxes(TernaryAxesBase):
         --------
         tribin : 2D histogram triangular bins
         """
+        _api.check_in_list(
+            ['t', 'l', 'r'], center_tiebreaker=center_tiebreaker)
+
         self._process_unit_info(
             [("t", t), ("l", l), ("r", r)], kwargs, convert=False)
 
@@ -445,7 +454,8 @@ class TernaryAxes(TernaryAxesBase):
         n = (gridsize + 1) * (gridsize + 2) // 2
 
         st, sl, sr, it, il, ir = hexbin_helpers.calc_ternary_indices(
-            t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax))
+            t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax),
+            center_tiebreaker)
 
         # flat indices, plus one so that out-of-range points go to position 0.
         indices = hexbin_helpers.ternary_to_serial(gridsize, it, il, ir) + 1

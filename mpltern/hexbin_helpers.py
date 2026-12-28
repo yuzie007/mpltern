@@ -2,7 +2,14 @@ import numpy as np
 from typing import Sequence
 
 
-def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
+def calc_ternary_indices(
+    t,
+    l,
+    r,
+    gridsize: int,
+    extent: Sequence[float],
+    center_tiebreaker: str = "t",
+):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
     # side lengths along ternary axes
@@ -55,7 +62,7 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     #
     # If two axes have the smallest index, one of them is selected in the same way
     # as for edges below. On the center of the triangle, all the three indices are
-    # equal, and the t axis is corrected.
+    # equal, and the axis given by `center_tiebreaker` is corrected.
     is_vertex = is_max.all(axis=0)
     indices0 = np.array([it0, il0, ir0])
     is_min = indices0 == indices0.min(axis=0)
@@ -64,6 +71,7 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
     is_following = np.roll(is_nearest, +1, axis=0)
     is_max = np.where(is_vertex, is_following, is_max)
+    is_center = is_vertex & is_min.all(axis=0)
 
     # If two axes tie, the point is on the edge shared by two hexagons, and
     # correcting either axis gives one of them. To select one, the axes are
@@ -88,6 +96,7 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
 
     # axis to be corrected
     axis = np.argmax(is_max & ~loses_tie, axis=0)
+    axis = np.where(is_center, "tlr".index(center_tiebreaker), axis)
 
     # Correct only the selected axis. Nothing changes if excess == 0.
     it = it0 - excess * (axis == 0)
