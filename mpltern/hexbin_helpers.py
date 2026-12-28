@@ -15,10 +15,12 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     fl = (l - lmin) / sl
     fr = (r - rmin) / sr
 
-    # first rounding
-    it0 = np.rint(ft).astype(int)
-    il0 = np.rint(fl).astype(int)
-    ir0 = np.rint(fr).astype(int)
+    # Round to the nearest integers. Half-integers are always rounded up, unlike
+    # `np.rint`, which rounds them to even and thus distributes points on hexagon
+    # edges unevenly.
+    it0 = np.floor(ft + 0.5).astype(int)
+    il0 = np.floor(fl + 0.5).astype(int)
+    ir0 = np.floor(fr + 0.5).astype(int)
 
     # The indices of a hexagon must sum to `gridsize`, but the sum can differ by
     # one because the coordinates are rounded independently. This occurs in the

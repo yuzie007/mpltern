@@ -1,7 +1,31 @@
 import os
 
 import numpy as np
+import pytest
+
 from mpltern import hexbin_helpers
+from mpltern.datasets import get_integer_triangular_grid
+
+
+@pytest.mark.parametrize("gridsize", [5, 6])
+def test_edge_midpoints(gridsize: int) -> None:
+    """Test if points on edge midpoints are distributed evenly to hexagons."""
+    # Points with odd coordinates are on edge midpoints; the others on centers.
+    points = np.array(get_integer_triangular_grid(2 * gridsize))
+    points = points[:, (points % 2 == 1).any(axis=0)]
+
+    extent = (0, 2 * gridsize, 0, 2 * gridsize, 0, 2 * gridsize)
+    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(*points, gridsize, extent)
+    i = hexbin_helpers.ternary_to_serial(gridsize, *indices)
+
+    n = (gridsize + 1) * (gridsize + 2) // 2
+    counts = np.bincount(i, minlength=n)
+    assert counts.sum() == points.shape[1]
+
+    # Each interior hexagon has six edges, each shared by two hexagons.
+    centers = np.array(hexbin_helpers.serial_to_ternary(gridsize, np.arange(n)))
+    is_interior = (centers > 0).all(axis=0)
+    np.testing.assert_array_equal(counts[is_interior], 3)
 
 
 def test_calc_serial_index_of_hexagons():
