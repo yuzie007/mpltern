@@ -31,9 +31,35 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     # https://stackoverflow.com/a/37205672
     excess = it0 + il0 + ir0 - gridsize  # -1, 0, or 1
 
-    # axis with the largest rounding error
-    axis = np.argmax([abs(ft - it0), abs(fl - il0), abs(fr - ir0)], axis=0)
+    # axes with the largest rounding error
+    errors = np.array([abs(ft - it0), abs(fl - il0), abs(fr - ir0)])
+    is_max = errors == errors.max(axis=0)
 
+    # If two axes tie, the point is on the edge shared by two hexagons, and
+    # correcting either axis gives one of them. To select one, the axes are
+    # ordered circularly, i.e., t precedes l, l precedes r, and r precedes t.
+    # The hexagon with the larger index on the preceding axis is selected.
+    #
+    # - excess == -1: The preceding axis is corrected, i.e., increased by one.
+    #   Example: (0.4, 0.4, 0.2) -> (0, 0, 0) -> (1, 0, 0)
+    # - excess == +1: The following axis is corrected, i.e., decreased by one.
+    #   Example: (0.5, 0.5, 0.0) -> (1, 1, 0) -> (1, 0, 0)
+    #
+    # In this way, each hexagon gets one of every two opposite edges, and the
+    # three axes are treated equivalently.
+    #
+    # To increase the index, the preceding axis is selected, and thus an axis
+    # loses the tie if the previous one also has the largest error. To decrease
+    # the index, it loses if the next one also has the largest error. Without a
+    # tie, the axis with the largest error never loses.
+    prev_is_max = np.roll(is_max, +1, axis=0)
+    next_is_max = np.roll(is_max, -1, axis=0)
+    loses_tie = np.where(excess < 0, prev_is_max, next_is_max)
+
+    # axis to be corrected
+    axis = np.argmax(is_max & ~loses_tie, axis=0)
+
+    # Correct only the selected axis. Nothing changes if excess == 0.
     it = it0 - excess * (axis == 0)
     il = il0 - excess * (axis == 1)
     ir = ir0 - excess * (axis == 2)

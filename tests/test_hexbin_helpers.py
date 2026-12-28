@@ -22,10 +22,12 @@ def test_edge_midpoints(gridsize: int) -> None:
     counts = np.bincount(i, minlength=n)
     assert counts.sum() == points.shape[1]
 
-    # Each interior hexagon has six edges, each shared by two hexagons.
+    # Each edge is shared by two hexagons, and thus each hexagon should get half
+    # of its edges inside the triangle, i.e., 3 for the interior hexagons, 2 for
+    # those on the sides, and 1 for those on the corners.
     centers = np.array(hexbin_helpers.serial_to_ternary(gridsize, np.arange(n)))
-    is_interior = (centers > 0).all(axis=0)
-    np.testing.assert_array_equal(counts[is_interior], 3)
+    counts_ref = 3 - (centers == 0).sum(axis=0)
+    np.testing.assert_array_equal(counts, counts_ref)
 
 
 def test_calc_serial_index_of_hexagons():
