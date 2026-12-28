@@ -10,17 +10,20 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     sl = (lmax - lmin) / gridsize
     sr = (rmax - rmin) / gridsize
 
-    # ternary coordinates in fraction of (st, sl, sr)
-    ft = (t - tmin) / st
-    fl = (l - lmin) / sl
-    fr = (r - rmin) / sr
+    # ternary coordinates in units of (st, sl, sr) / 6
+    # In these units, hexagon centers are multiples of 6, and the midpoints of
+    # hexagon edges and hexagon vertices are multiples of 3 and 2, respectively.
+    # They are thus all integers, and their rounding errors tie exactly.
+    ft6 = 6 * (t - tmin) / st
+    fl6 = 6 * (l - lmin) / sl
+    fr6 = 6 * (r - rmin) / sr
 
-    # Round to the nearest integers. Half-integers are always rounded up, unlike
-    # `np.rint`, which rounds them to even and thus distributes points on hexagon
-    # edges unevenly.
-    it0 = np.floor(ft + 0.5).astype(int)
-    il0 = np.floor(fl + 0.5).astype(int)
-    ir0 = np.floor(fr + 0.5).astype(int)
+    # Round to the nearest hexagon indices. Half-integers are always rounded up,
+    # unlike `np.rint`, which rounds them to even and thus distributes points on
+    # hexagon edges unevenly.
+    it0 = np.floor((ft6 + 3) / 6).astype(int)
+    il0 = np.floor((fl6 + 3) / 6).astype(int)
+    ir0 = np.floor((fr6 + 3) / 6).astype(int)
 
     # The indices of a hexagon must sum to `gridsize`, but the sum can differ by
     # one because the coordinates are rounded independently. This occurs in the
@@ -32,8 +35,35 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     excess = it0 + il0 + ir0 - gridsize  # -1, 0, or 1
 
     # axes with the largest rounding error
-    errors = np.array([abs(ft - it0), abs(fl - il0), abs(fr - ir0)])
+    errors = np.array([abs(ft6 - 6 * it0), abs(fl6 - 6 * il0), abs(fr6 - 6 * ir0)])
     is_max = errors == errors.max(axis=0)
+
+    # If all the three axes tie, the point is on the vertex shared by three
+    # hexagons, and correcting any axis gives one of them. The axis following the
+    # one with the smallest index, i.e., that for the nearest side of the
+    # triangle, is corrected.
+    #
+    # - excess == -1: The index of the following axis is increased by one.
+    #   Example: (1/3, 4/3, 4/3) -> (0, 1, 1) -> (0, 2, 1)
+    # - excess == +1: The index of the following axis is decreased by one.
+    #   Example: (2/3, 5/3, 5/3) -> (1, 2, 2) -> (1, 1, 2)
+    #
+    # The points are thus assigned along the nearest side, alternately clockwise
+    # and anticlockwise from one line of vertices to the next. In this way, each
+    # interior hexagon gets two vertices, except for one at or next to the center
+    # of the triangle, which gets three.
+    #
+    # If two axes have the smallest index, one of them is selected in the same way
+    # as for edges below. On the center of the triangle, all the three indices are
+    # equal, and the t axis is corrected.
+    is_vertex = is_max.all(axis=0)
+    indices0 = np.array([it0, il0, ir0])
+    is_min = indices0 == indices0.min(axis=0)
+    prev_is_min = np.roll(is_min, +1, axis=0)
+    next_is_min = np.roll(is_min, -1, axis=0)
+    is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
+    is_following = np.roll(is_nearest, +1, axis=0)
+    is_max = np.where(is_vertex, is_following, is_max)
 
     # If two axes tie, the point is on the edge shared by two hexagons, and
     # correcting either axis gives one of them. To select one, the axes are
