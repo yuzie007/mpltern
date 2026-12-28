@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 import matplotlib.pyplot as plt
 from matplotlib.testing.decorators import image_comparison, check_figures_equal
@@ -128,3 +129,33 @@ def test_ndarray_cast():
     fig = plt.figure()
     ax = fig.add_subplot(projection="ternary")
     ax.tribin(tn0, tn1, tn2, gridsize=10, edgecolors="none")
+
+
+@pytest.mark.parametrize("kwargs", [{"mincnt": 1}, {"C": np.ones(200)}])
+@pytest.mark.filterwarnings("ignore:Mean of empty slice")
+@pytest.mark.filterwarnings("ignore:invalid value encountered")
+def test_empty_bins(kwargs):
+    """Test if removing empty bins does not affect the other polygons."""
+    np.random.seed(19680801)
+    t, l, r = np.random.dirichlet(alpha=(2.0, 4.0, 8.0), size=200).T
+
+    ax = plt.figure().add_subplot(projection="ternary")
+    pc_ref = ax.tribin(t, l, r, gridsize=10)
+    pc = ax.tribin(t, l, r, gridsize=10, **kwargs)
+
+    is_filled = pc_ref.get_array() > 0
+    # The top bin is very unlikely to have points and is empty for this seed.
+    assert not is_filled[0]
+    assert 0 < len(pc.get_array()) < len(pc_ref.get_array())
+    vertices_ref = np.array([_.vertices for _ in pc_ref.get_paths()])
+    vertices = np.array([_.vertices for _ in pc.get_paths()])
+    np.testing.assert_allclose(vertices, vertices_ref[is_filled])
+
+
+def test_all_bins_removed():
+    """Test if no error is raised when no bins satisfy `mincnt`."""
+    fig = plt.figure()
+    ax = fig.add_subplot(projection="ternary")
+    pc = ax.tribin([0.2], [0.3], [0.5], gridsize=10, mincnt=2)
+    fig.canvas.draw()
+    assert len(pc.get_array()) == 0

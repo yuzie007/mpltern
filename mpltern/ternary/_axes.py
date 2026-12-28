@@ -501,7 +501,7 @@ class TernaryAxes(TernaryAxesBase):
         offsets = self.transProjection.transform(offsets)
 
         # shift the reference polygon at (tmax, lmin, rmin) to the origin
-        polygon -= offsets[0]
+        polygon -= self.transProjection.transform([(tmax, lmin, rmin)])
 
         if True:
             # While `offset_transform` is introduced since `matplotlib>=3.6.0`,
@@ -750,8 +750,8 @@ class TernaryAxes(TernaryAxesBase):
 
         polygons = np.repeat(offsets[:, None, :], 3, axis=1)
 
-        # number of upward triangles
-        nup = gridsize * (gridsize + 1) // 2
+        # number of upward triangles that remain after the removal above
+        nup = np.count_nonzero(good_idxs[:gridsize * (gridsize + 1) // 2])
 
         # upward triangles
         polygons[:nup, 0, :] += [1, 0, 0]

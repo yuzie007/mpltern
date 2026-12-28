@@ -16,6 +16,14 @@ as possible, which can be controlled by the new options ``vertex_step_back``
 and ``center_tiebreaker``.
 See :doc:`gallery <../gallery/statistics/21.tribin_vertices>`.
 
+``hexbin`` and ``tribin`` with empty bins removed
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When bins were removed by ``mincnt`` or by NaN from ``reduce_C_function``,
+``ax.hexbin`` could draw all the hexagons at shifted positions or raise
+``IndexError``, and ``ax.tribin`` could draw downward triangles as upward ones.
+The remaining bins are now drawn correctly.
+
 ``get_integer_triangular_grid``
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
