@@ -20,33 +20,27 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     il0 = np.rint(fl).astype(int)
     ir0 = np.rint(fr).astype(int)
 
-    # When the point is close to a corner of a hexagon, it0 + il0 + ir0 does
-    # not agree with gridsize. In such a case, the ternary coordinate that is
-    # the furthest from the first rounded integer should be corrected.
+    # The indices of a hexagon must sum to `gridsize`, but the sum can differ by
+    # one because the coordinates are rounded independently. This occurs in the
+    # triangle around each corner of the hexagons whose vertices are the
+    # midpoints of the three edges meeting there. In such a case, the index with
+    # the largest rounding error is corrected to give the nearest hexagon.
     # https://www.redblobgames.com/grids/hexagons/#rounding
     # https://stackoverflow.com/a/37205672
+    excess = it0 + il0 + ir0 - gridsize  # -1, 0, or 1
 
-    # check if the point is close to a corner of a hexagon
-    b0 = it0 + il0 + ir0 == gridsize
+    # axis with the largest rounding error
+    axis = np.argmax([abs(ft - it0), abs(fl - il0), abs(fr - ir0)], axis=0)
 
-    # differences from the first rounded values
-    dt = ft - it0
-    dl = fl - il0
-    dr = fr - ir0
-
-    # which axis shows the largest difference from the first rounded value
-    i0 = np.stack((abs(dt), abs(dl), abs(dr)), axis=0).argmax(axis=0)
-
-    # last rounding
-    it = np.where(b0, it0, np.where(i0 == 0, gridsize - (il0 + ir0), it0))
-    il = np.where(b0, il0, np.where(i0 == 1, gridsize - (ir0 + it0), il0))
-    ir = np.where(b0, ir0, np.where(i0 == 2, gridsize - (it0 + il0), ir0))
+    it = it0 - excess * (axis == 0)
+    il = il0 - excess * (axis == 1)
+    ir = ir0 - excess * (axis == 2)
 
     return st, sl, sr, it, il, ir
 
 
 def ternary_to_serial(gridsize: int, it: int, il: int, ir: int) -> int:
-    """Convert serial index of hexagons from ternary indices.
+    """Convert ternary indices of hexagons to serial index.
 
     Parameters
     ----------
@@ -94,7 +88,7 @@ def ternary_to_serial(gridsize: int, it: int, il: int, ir: int) -> int:
 
 
 def serial_to_ternary(gridsize: int, i: int) -> Sequence[int]:
-    """Convert ternary indices of hexagons to serial index.
+    """Convert serial index of hexagons to ternary indices.
 
     Parameters
     ----------
