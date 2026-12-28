@@ -555,6 +555,7 @@ class TernaryAxes(TernaryAxesBase):
                cmap=None, norm=None, vmin=None, vmax=None,
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
+               *, vertex_step_back='largest', center_tiebreaker='t',
                **kwargs):
         """
         Make a 2D triangular binning plot of points *t*, *l*, *r*.
@@ -607,6 +608,28 @@ class TernaryAxes(TernaryAxesBase):
         extent : 6-tuple of float, default: *None*
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
             The default assigns the limits based on *tlim*, *llim*, *rlim*.
+
+        vertex_step_back : {'largest', 'above-smallest'}, default: 'largest'
+            Grid indices to step back by one for points exactly on grid
+            vertices, which selects one of the adjacent triangles. Both options
+            are symmetric with respect to the three axes except at the center.
+
+            - 'largest': The largest index, or both if two tie. This mostly
+              selects upward triangles, i.e., those oriented like the whole
+              triangle.
+            - 'above-smallest': All the indices above the smallest one. This
+              mostly selects downward triangles.
+
+        center_tiebreaker : {'t', 'l', 'r'}, default: 't'
+            Axis to break the tie for points exactly on the center, where all
+            the three grid indices are equal and hence *vertex_step_back*
+            cannot select a triangle. This matters only if *gridsize* is a
+            multiple of 3.
+
+            - For 'largest', the indices of the other two axes are stepped
+              back, which selects a downward triangle.
+            - For 'above-smallest', the index of this axis is stepped back,
+              which selects an upward triangle.
 
         Returns
         -------
@@ -665,6 +688,11 @@ class TernaryAxes(TernaryAxesBase):
         --------
         hexbin : 2D histogram hexagonal bins
         """
+        _api.check_in_list(
+            ['largest', 'above-smallest'], vertex_step_back=vertex_step_back)
+        _api.check_in_list(
+            ['t', 'l', 'r'], center_tiebreaker=center_tiebreaker)
+
         self._process_unit_info(
             [("t", t), ("l", l), ("r", r)], kwargs, convert=False)
 
@@ -688,7 +716,8 @@ class TernaryAxes(TernaryAxesBase):
         n = gridsize ** 2
 
         st, sl, sr, it, il, ir = tribin_helpers.calc_ternary_indices(
-            t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax))
+            t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax),
+            vertex_step_back, center_tiebreaker)
 
         # flat indices, plus one so that out-of-range points go to position 0.
         indices = tribin_helpers.ternary_to_serial(gridsize, it, il, ir) + 1

@@ -2,6 +2,7 @@
 Release notes
 #############
 
+.. include:: mpltern_1.1.0.rst
 .. include:: mpltern_1.0.5.rst
 .. include:: mpltern_1.0.4.rst
 .. include:: mpltern_1.0.3.rst
@@ -24,13 +25,13 @@ What's new
 .. _ax.hexbin: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.hexbin.html
 
 |ax.hexbin|_ is now available.
-See :doc:`gallery <../gallery/statistics/hexbin>`.
+See :doc:`gallery <../gallery/statistics/00.hexbin>`.
 
 ``ax.tribin``
 ^^^^^^^^^^^^^
 
 ``ax.tribin`` is now available.
-See :doc:`gallery <../gallery/statistics/tribin>`.
+See :doc:`gallery <../gallery/statistics/01.tribin>`.
 
 mpltern 0.4.0 (2022-12-07)
 ==========================
