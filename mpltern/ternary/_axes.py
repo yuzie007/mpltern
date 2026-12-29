@@ -393,9 +393,9 @@ class TernaryAxes(TernaryAxesBase):
         center_along : {'t', 'l', 'r'}, default: 't'
             Axis along which points exactly on the center, where three hexagons
             meet, are assigned. The hexagon on the line through the center and
-            the corner for this axis is selected. This matters only if
-            *gridsize* is not a multiple of 3; otherwise, the center is inside a
-            hexagon.
+            the corner for this axis is selected.
+            This matters only if *gridsize* is not a multiple of 3;
+            otherwise, the center is inside a hexagon.
 
         Returns
         -------
@@ -595,7 +595,8 @@ class TernaryAxes(TernaryAxesBase):
                cmap=None, norm=None, vmin=None, vmax=None,
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
-               *, vertex_away_from='corner', center_along='t',
+               *, edge_rule='away_from_corner', vertex_rule='away_from_corner',
+               center_along='t',
                **kwargs):
         """
         Make a 2D triangular binning plot of points *t*, *l*, *r*.
@@ -649,29 +650,49 @@ class TernaryAxes(TernaryAxesBase):
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
             The default assigns the limits based on *tlim*, *llim*, *rlim*.
 
-        vertex_away_from : {'corner', 'side'}, default: 'corner'
-            Direction to assign points exactly on grid vertices, which are
-            shared by up to six triangles. Both options are symmetric with
-            respect to the three axes except at the center.
+        edge_rule : {'away_from_corner', 'away_from_side', 'upward', 'downward'}, \
+default: 'away_from_corner'
+            Rule to assign points exactly on grid edges, which are shared by an
+            upward triangle, i.e., one oriented like the whole triangle, and a
+            downward triangle. All the options are symmetric with respect to the
+            three axes.
 
-            - 'corner': Away from the nearest corner of the whole triangle, or
-              from both if two are equally near. This mostly selects upward
-              triangles, i.e., those oriented like the whole triangle.
-            - 'side': Away from the nearest side of the whole triangle, or from
-              both if two are equally near. This mostly selects downward
+            - 'away_from_corner': Away from the nearest corner of the whole
+              triangle. This mostly gives two edges to each upward triangle and
+              one edge to each downward triangle.
+            - 'away_from_side': Away from the nearest side of the whole triangle.
+              This mostly gives one edge to each upward triangle and two edges to
+              each downward triangle.
+            - 'upward': Always the upward triangle. Bins thus include their lower
+              limits but not their upper limits along each axis, like those of
+              `numpy.histogram`. This is the behavior before mpltern 1.1.0.
+            - 'downward': Always the downward triangle, except on the sides of the
+              whole triangle, where there are only upward triangles.
+
+        vertex_rule : {'away_from_corner', 'away_from_side'}, \
+default: 'away_from_corner'
+            Rule to assign points exactly on grid vertices, which are shared by up
+            to six triangles. Both options are symmetric with respect to the three
+            axes except at the center.
+
+            - 'away_from_corner': Away from the nearest corner of the whole
+              triangle, or from both if two are equally near. This mostly selects
+              upward triangles.
+            - 'away_from_side': Away from the nearest side of the whole triangle,
+              or from both if two are equally near. This mostly selects downward
               triangles.
 
         center_along : {'t', 'l', 'r'}, default: 't'
             Axis along which points exactly on the center are assigned, i.e., on
-            the line through the center and the corner for this axis. There, all
-            the three corners and sides are equally near, and hence
-            *vertex_away_from* cannot select a triangle. This matters only if
-            *gridsize* is a multiple of 3.
+            the line through the center and the corner for this axis.
+            There, all the three corners and sides are equally near,
+            and hence *vertex_rule* cannot select a triangle.
+            This matters only if *gridsize* is a multiple of 3.
 
-            - For 'corner', the points are assigned toward the corner for this
-              axis, which selects a downward triangle.
-            - For 'side', the points are assigned away from the corner for this
-              axis, which selects an upward triangle.
+            - For 'away_from_corner', the points are assigned toward the corner for
+              this axis, which selects a downward triangle.
+            - For 'away_from_side', the points are assigned away from the corner for
+              this axis, which selects an upward triangle.
 
         Returns
         -------
@@ -731,7 +752,10 @@ class TernaryAxes(TernaryAxesBase):
         hexbin : 2D histogram hexagonal bins
         """
         _api.check_in_list(
-            ['corner', 'side'], vertex_away_from=vertex_away_from)
+            ['away_from_corner', 'away_from_side', 'upward', 'downward'],
+            edge_rule=edge_rule)
+        _api.check_in_list(
+            ['away_from_corner', 'away_from_side'], vertex_rule=vertex_rule)
         _api.check_in_list(
             ['t', 'l', 'r'], center_along=center_along)
 
@@ -759,7 +783,7 @@ class TernaryAxes(TernaryAxesBase):
 
         st, sl, sr, it, il, ir = tribin_helpers.calc_ternary_indices(
             t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax),
-            vertex_away_from, center_along)
+            edge_rule, vertex_rule, center_along)
 
         # flat indices, plus one so that out-of-range points go to position 0.
         indices = tribin_helpers.ternary_to_serial(gridsize, it, il, ir) + 1

@@ -6,15 +6,22 @@ mpltern 1.1.0 (2026-12-XX)
 What's new
 ----------
 
-``tribin`` for points on grid vertices
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+``tribin`` for points on triangle borders
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 ``ax.tribin`` could raise ``IndexError`` or count points in wrong triangles
 when they are exactly on vertices of the triangular grid.
 Such points are now assigned to one of the adjacent triangles as symmetrically
-as possible, which can be controlled by the new options ``vertex_away_from``
+as possible, which can be controlled by the new options ``vertex_rule``
 and ``center_along``.
-See :doc:`gallery <../gallery/statistics/21.tribin_vertices>`.
+
+Points exactly on edges of the triangles were always counted in the upward
+triangles, which made an artificial contrast to the downward triangles.
+They are now assigned more evenly, and this can be controlled by the new option
+``edge_rule``.
+The previous behavior is available with ``edge_rule="upward"``.
+
+See :doc:`gallery <../gallery/statistics/21.tribin_borders>`.
 
 ``hexbin`` for points on hexagon borders
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
