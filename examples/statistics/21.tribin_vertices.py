@@ -64,7 +64,7 @@ def add_counts(ax, pc):
 #
 # Both are symmetric with respect to the three axes.
 
-gridsize = 4
+gridsize = 5
 t, l, r = get_integer_triangular_grid(gridsize)
 
 fig = plt.figure(figsize=(10.8, 4.8))
