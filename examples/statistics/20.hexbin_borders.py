@@ -74,11 +74,12 @@ gridsize = 6
 points = np.array(get_integer_triangular_grid(2 * gridsize))
 t, l, r = points[:, (points % 2 == 1).any(axis=0)]
 
-fig = plt.figure(figsize=(10.8, 4.8))
-fig.subplots_adjust(left=0.075, right=0.85, wspace=0.3)
+fig = plt.figure(figsize=(10.8, 4.05))
+subfigs = fig.subfigures(1, 2)
 
-for i, edge_rule in enumerate(["cyclic", "anticyclic"]):
-    ax = fig.add_subplot(1, 2, i + 1, projection="ternary", ternary_sum=2 * gridsize)
+for subfig, edge_rule in zip(subfigs.flat, ["cyclic", "anticyclic"]):
+    subfig.subplots_adjust(left=0.0625, right=0.8375)
+    ax = subfig.add_subplot(projection="ternary", ternary_sum=2 * gridsize)
     pc = ax.hexbin(
         t, l, r, gridsize=gridsize,
         edge_rule=edge_rule,
@@ -87,12 +88,12 @@ for i, edge_rule in enumerate(["cyclic", "anticyclic"]):
     ax.scatter(t, l, r, s=10, color="C3", clip_on=False, zorder=3)
     draw_arrows(ax, t, l, r, gridsize, edge_rule=edge_rule)
     add_counts(ax, pc)
-    ax.set_title(f'edge_rule="{edge_rule}"', pad=42)
+    ax.set_title(f'edge_rule="{edge_rule}"')
     for axis in [ax.taxis, ax.laxis, ax.raxis]:
         axis.set_major_locator(MultipleLocator(2))
 
     cax = ax.inset_axes([1.05, 0.1, 0.05, 0.9], transform=ax.transAxes)
-    colorbar = fig.colorbar(pc, cax=cax, ticks=range(4))
+    colorbar = subfig.colorbar(pc, cax=cax, ticks=range(4))
     colorbar.set_label("Count", rotation=270, va="baseline")
 
 plt.show()
@@ -117,11 +118,12 @@ gridsize = 6
 points = np.array(get_integer_triangular_grid(3 * gridsize))
 t, l, r = points[:, (points % 3 != 0).all(axis=0)]
 
-fig = plt.figure(figsize=(10.8, 4.8))
-fig.subplots_adjust(left=0.075, right=0.85, wspace=0.3)
+fig = plt.figure(figsize=(10.8, 4.05))
+subfigs = fig.subfigures(1, 2)
 
-for i, vertex_rule in enumerate(["cyclic", "anticyclic"]):
-    ax = fig.add_subplot(1, 2, i + 1, projection="ternary", ternary_sum=3 * gridsize)
+for subfig, vertex_rule in zip(subfigs.flat, ["cyclic", "anticyclic"]):
+    subfig.subplots_adjust(left=0.0625, right=0.8375)
+    ax = subfig.add_subplot(projection="ternary", ternary_sum=3 * gridsize)
     pc = ax.hexbin(
         t, l, r, gridsize=gridsize,
         vertex_rule=vertex_rule,
@@ -130,12 +132,12 @@ for i, vertex_rule in enumerate(["cyclic", "anticyclic"]):
     ax.scatter(t, l, r, s=10, color="C3", clip_on=False, zorder=3)
     draw_arrows(ax, t, l, r, gridsize, vertex_rule=vertex_rule)
     add_counts(ax, pc)
-    ax.set_title(f'vertex_rule="{vertex_rule}"', pad=42)
+    ax.set_title(f'vertex_rule="{vertex_rule}"')
     for axis in [ax.taxis, ax.laxis, ax.raxis]:
         axis.set_major_locator(MultipleLocator(3))
 
     cax = ax.inset_axes([1.05, 0.1, 0.05, 0.9], transform=ax.transAxes)
-    colorbar = fig.colorbar(pc, cax=cax, ticks=range(4))
+    colorbar = subfig.colorbar(pc, cax=cax, ticks=range(4))
     colorbar.set_label("Count", rotation=270, va="baseline")
 
 plt.show()
@@ -152,13 +154,13 @@ plt.show()
 
 t = l = r = np.array([1])
 
-fig = plt.figure(figsize=(10.8, 8.8))
-fig.subplots_adjust(left=0.075, right=0.925, hspace=0.75, wspace=0.25)
+fig = plt.figure(figsize=(10.8, 7.2))
+subfigs = fig.subfigures(2, 3)
 
 for i, gridsize in enumerate([4, 5]):
     for j, center_along in enumerate(["t", "l", "r"]):
-        k = 3 * i + j + 1
-        ax = fig.add_subplot(2, 3, k, projection="ternary", ternary_sum=3)
+        subfigs[i, j].subplots_adjust(left=0.1125, right=0.8875)
+        ax = subfigs[i, j].add_subplot(projection="ternary", ternary_sum=3)
         pc = ax.hexbin(
             t, l, r, gridsize=gridsize,
             center_along=center_along,
@@ -167,7 +169,7 @@ for i, gridsize in enumerate([4, 5]):
         ax.scatter(t, l, r, s=10, color="C3", zorder=3)
         draw_arrows(ax, t, l, r, gridsize, center_along=center_along)
         add_counts(ax, pc)
-        ax.set_title(f'gridsize={gridsize}, "{center_along}"', pad=42)
+        ax.set_title(f'gridsize={gridsize}, "{center_along}"')
         for axis in [ax.taxis, ax.laxis, ax.raxis]:
             axis.set_major_locator(MultipleLocator(1))
 
