@@ -8,7 +8,7 @@ def calc_ternary_indices(
     r,
     gridsize: int,
     extent: Sequence[float],
-    vertex_step_back: str = "largest",
+    vertex_away_from: str = "corner",
     center_tiebreaker: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
@@ -29,7 +29,7 @@ def calc_ternary_indices(
     ir = np.floor(fr).astype(int)
 
     it, il, ir = _assign_vertices(
-        it, il, ir, gridsize, vertex_step_back, center_tiebreaker)
+        it, il, ir, gridsize, vertex_away_from, center_tiebreaker)
 
     return st, sl, sr, it, il, ir
 
@@ -39,7 +39,7 @@ def _assign_vertices(
     il,
     ir,
     gridsize: int,
-    step_back: str,
+    vertex_away_from: str,
     center_tiebreaker: str,
 ):
     """Assign points on grid vertices to one of the adjacent triangles.
@@ -50,10 +50,12 @@ def _assign_vertices(
 
     Such a point is moved one step back along one axis, i.e., into an upward
     triangle, or along two axes, i.e., into a downward triangle. The axes are
-    selected according to ``step_back``.
+    selected according to ``vertex_away_from``.
 
-    - "largest": the axis with the largest index, or both if two axes tie.
-    - "above-smallest": all the axes with indices above the smallest one.
+    - "corner": the axis with the largest index, or both if two axes tie. The
+      point is thus moved away from the nearest corner of the whole triangle.
+    - "side": all the axes with indices above the smallest one. The point is thus
+      moved away from the nearest side of the whole triangle.
 
     The options differ only when all the three indices are different. Both are
     symmetric with respect to the three axes and include the corners of the
@@ -61,9 +63,9 @@ def _assign_vertices(
 
     The only exception is the center, where all the three indices are equal.
     There, the point is moved along the two axes other than
-    ``center_tiebreaker`` for "largest" and along ``center_tiebreaker`` for
-    "above-smallest", i.e., into a downward and an upward triangle,
-    respectively, which are the ones not selected for the surrounding vertices.
+    ``center_tiebreaker`` for "corner" and along ``center_tiebreaker`` for
+    "side", i.e., into a downward and an upward triangle, respectively, which are
+    the ones not selected for the surrounding vertices.
     """
     if center_tiebreaker not in ("t", "l", "r"):
         raise ValueError(f"Unknown center_tiebreaker: {center_tiebreaker!r}")
@@ -71,14 +73,14 @@ def _assign_vertices(
     is_vertex = it + il + ir == gridsize
     is_center = is_vertex & (it == il) & (il == ir)
 
-    if step_back == "largest":
+    if vertex_away_from == "corner":
         threshold = np.maximum(np.maximum(it, il), ir)
         center_steps = [axis != center_tiebreaker for axis in "tlr"]
-    elif step_back == "above-smallest":
+    elif vertex_away_from == "side":
         threshold = np.minimum(np.minimum(it, il), ir) + 1
         center_steps = [axis == center_tiebreaker for axis in "tlr"]
     else:
-        raise ValueError(f"Unknown vertex_step_back: {step_back!r}")
+        raise ValueError(f"Unknown vertex_away_from: {vertex_away_from!r}")
     step_t = np.where(is_center, center_steps[0], is_vertex & (it >= threshold))
     step_l = np.where(is_center, center_steps[1], is_vertex & (il >= threshold))
     step_r = np.where(is_center, center_steps[2], is_vertex & (ir >= threshold))

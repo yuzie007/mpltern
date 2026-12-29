@@ -9,7 +9,7 @@ TriBin on vertices
 
 In ``ax.tribin``, points exactly on the vertices of the triangular grid are
 shared by up to six triangles.
-Each point is still counted only once, and the options ``vertex_step_back``
+Each point is still counted only once, and the options ``vertex_away_from``
 and ``center_tiebreaker`` control in which of the adjacent triangles.
 
 These options matter mostly for data on a regular grid.
@@ -52,15 +52,17 @@ def add_counts(ax, pc):
 
 
 # %%
-# ``vertex_step_back``
+# ``vertex_away_from``
 # --------------------
 #
 # With ``ternary_sum`` equal to ``gridsize``, the vertices have integer coordinates.
 # Below, one point is put on each vertex.
 # The arrows indicate the triangles in which the points are counted.
 #
-# - ``"largest"`` (default) mostly selects upward triangles.
-# - ``"above-smallest"`` mostly selects downward triangles.
+# - ``"corner"`` (default) assigns the points away from the nearest corner, which
+#   mostly selects upward triangles.
+# - ``"side"`` assigns the points away from the nearest side, which mostly selects
+#   downward triangles.
 #
 # Both are symmetric with respect to the three axes.
 
@@ -70,17 +72,17 @@ t, l, r = get_integer_triangular_grid(gridsize)
 fig = plt.figure(figsize=(10.8, 4.8))
 fig.subplots_adjust(left=0.075, right=0.85, wspace=0.3)
 
-for i, vertex_step_back in enumerate(["largest", "above-smallest"]):
+for i, vertex_away_from in enumerate(["corner", "side"]):
     ax = fig.add_subplot(1, 2, i + 1, projection="ternary", ternary_sum=gridsize)
     pc = ax.tribin(
         t, l, r, gridsize=gridsize,
-        vertex_step_back=vertex_step_back,
+        vertex_away_from=vertex_away_from,
         cmap="Blues", vmin=0, vmax=3, edgecolors="k",
     )
     ax.scatter(t, l, r, color="C3", clip_on=False, zorder=3)
-    draw_arrows(ax, t, l, r, gridsize, vertex_step_back=vertex_step_back)
+    draw_arrows(ax, t, l, r, gridsize, vertex_away_from=vertex_away_from)
     add_counts(ax, pc)
-    ax.set_title(f'vertex_step_back="{vertex_step_back}"', pad=42)
+    ax.set_title(f'vertex_away_from="{vertex_away_from}"', pad=42)
     for axis in [ax.taxis, ax.laxis, ax.raxis]:
         axis.set_major_locator(MultipleLocator(1))
 
@@ -105,24 +107,24 @@ t = l = r = np.array([1])
 fig = plt.figure(figsize=(10.8, 8.8))
 fig.subplots_adjust(left=0.075, right=0.925, hspace=0.75, wspace=0.25)
 
-for i, vertex_step_back in enumerate(["largest", "above-smallest"]):
+for i, vertex_away_from in enumerate(["corner", "side"]):
     for j, center_tiebreaker in enumerate(["t", "l", "r"]):
         k = 3 * i + j + 1
         ax = fig.add_subplot(2, 3, k, projection="ternary", ternary_sum=gridsize)
         pc = ax.tribin(
             t, l, r, gridsize=gridsize,
-            vertex_step_back=vertex_step_back,
+            vertex_away_from=vertex_away_from,
             center_tiebreaker=center_tiebreaker,
             cmap="Blues", vmin=0, vmax=3, edgecolors="k",
         )
         ax.scatter(t, l, r, color="C3", zorder=3)
         draw_arrows(
             ax, t, l, r, gridsize,
-            vertex_step_back=vertex_step_back,
+            vertex_away_from=vertex_away_from,
             center_tiebreaker=center_tiebreaker,
         )
         add_counts(ax, pc)
-        ax.set_title(f'"{vertex_step_back}", "{center_tiebreaker}"', pad=42)
+        ax.set_title(f'"{vertex_away_from}", "{center_tiebreaker}"', pad=42)
         for axis in [ax.taxis, ax.laxis, ax.raxis]:
             axis.set_major_locator(MultipleLocator(1))
 

@@ -11,7 +11,7 @@ from mpltern.tribin_helpers import (
 
 # vertices with gridsize=4 and the triangles that they are assigned to
 vertices = (
-    # vertex, "largest", "above-smallest"
+    # vertex, "corner", "side"
     ((4, 0, 0), (3, 0, 0), (3, 0, 0)),
     ((3, 1, 0), (2, 1, 0), (2, 0, 0)),
     ((3, 0, 1), (2, 0, 1), (2, 0, 0)),
@@ -31,35 +31,35 @@ vertices = (
 
 # triangles that the center (1, 1, 1) with gridsize=3 is assigned to
 centers = (
-    ("largest", "t", (1, 0, 0)),
-    ("largest", "l", (0, 1, 0)),
-    ("largest", "r", (0, 0, 1)),
-    ("above-smallest", "t", (0, 1, 1)),
-    ("above-smallest", "l", (1, 0, 1)),
-    ("above-smallest", "r", (1, 1, 0)),
+    ("corner", "t", (1, 0, 0)),
+    ("corner", "l", (0, 1, 0)),
+    ("corner", "r", (0, 0, 1)),
+    ("side", "t", (0, 1, 1)),
+    ("side", "l", (1, 0, 1)),
+    ("side", "r", (1, 1, 0)),
 )
 
 
-@pytest.mark.parametrize("i, step_back", [(1, "largest"), (2, "above-smallest")])
-def test_vertex_step_back(i, step_back):
+@pytest.mark.parametrize("i, away_from", [(1, "corner"), (2, "side")])
+def test_vertex_away_from(i, away_from):
     """Test if points on vertices are assigned to the correct triangles."""
     points = np.array([_[0] for _ in vertices], dtype=float).T
     expected = np.array([_[i] for _ in vertices]).T
     _, _, _, *indices = calc_ternary_indices(
-        *points, 4, (0, 4, 0, 4, 0, 4), vertex_step_back=step_back)
+        *points, 4, (0, 4, 0, 4, 0, 4), vertex_away_from=away_from)
     np.testing.assert_array_equal(indices, expected)
 
 
-@pytest.mark.parametrize("step_back, tiebreaker, expected", centers)
-def test_center_tiebreaker(step_back, tiebreaker, expected):
+@pytest.mark.parametrize("away_from, tiebreaker, expected", centers)
+def test_center_tiebreaker(away_from, tiebreaker, expected):
     """Test if the point on the center is assigned to the correct triangle."""
     _, _, _, *indices = calc_ternary_indices(
         *np.ones((3, 1)), 3, (0, 3, 0, 3, 0, 3),
-        vertex_step_back=step_back, center_tiebreaker=tiebreaker)
+        vertex_away_from=away_from, center_tiebreaker=tiebreaker)
     np.testing.assert_array_equal(np.ravel(indices), expected)
 
 
-@pytest.mark.parametrize("option", ["vertex_step_back", "center_tiebreaker"])
+@pytest.mark.parametrize("option", ["vertex_away_from", "center_tiebreaker"])
 def test_unknown_option(option):
     """Test if unknown values of the options raise an error."""
     with pytest.raises(ValueError, match=f"Unknown {option}"):

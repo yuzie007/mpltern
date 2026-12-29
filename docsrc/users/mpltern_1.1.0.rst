@@ -12,7 +12,7 @@ What's new
 ``ax.tribin`` could raise ``IndexError`` or count points in wrong triangles
 when they are exactly on vertices of the triangular grid.
 Such points are now assigned to one of the adjacent triangles as symmetrically
-as possible, which can be controlled by the new options ``vertex_step_back``
+as possible, which can be controlled by the new options ``vertex_away_from``
 and ``center_tiebreaker``.
 See :doc:`gallery <../gallery/statistics/21.tribin_vertices>`.
 
