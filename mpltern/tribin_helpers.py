@@ -9,7 +9,7 @@ def calc_ternary_indices(
     gridsize: int,
     extent: Sequence[float],
     edge_rule: str = "away_from_corner",
-    vertex_rule: str = "away_from_corner",
+    vertex_rule: str = "away_from_side",
     center_along: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent

@@ -113,12 +113,14 @@ plt.show()
 # With ``ternary_sum`` equal to ``gridsize``, the vertices have integer coordinates.
 # Below, one point is put on each vertex.
 #
-# - ``"away_from_corner"`` (default) assigns the points away from the nearest corner,
-#   which mostly selects upward triangles.
-# - ``"away_from_side"`` assigns the points away from the nearest side, which mostly
-#   selects downward triangles.
+# - ``"away_from_corner"`` assigns the points away from the nearest corner, which
+#   mostly selects upward triangles.
+# - ``"away_from_side"`` (default) assigns the points away from the nearest side,
+#   which mostly selects downward triangles.
 #
 # Both are symmetric with respect to the three axes.
+# The defaults of ``edge_rule`` and ``vertex_rule`` are different so that their
+# preferences for upward and downward triangles partly cancel.
 
 gridsize = 5
 t, l, r = get_integer_triangular_grid(gridsize)

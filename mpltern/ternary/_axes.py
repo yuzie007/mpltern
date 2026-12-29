@@ -595,7 +595,7 @@ class TernaryAxes(TernaryAxesBase):
                cmap=None, norm=None, vmin=None, vmax=None,
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
-               *, edge_rule='away_from_corner', vertex_rule='away_from_corner',
+               *, edge_rule='away_from_corner', vertex_rule='away_from_side',
                center_along='t',
                **kwargs):
         """
@@ -670,7 +670,7 @@ default: 'away_from_corner'
               whole triangle, where there are only upward triangles.
 
         vertex_rule : {'away_from_corner', 'away_from_side'}, \
-default: 'away_from_corner'
+default: 'away_from_side'
             Rule to assign points exactly on grid vertices, which are shared by up
             to six triangles. Both options are symmetric with respect to the three
             axes except at the center.
@@ -681,6 +681,9 @@ default: 'away_from_corner'
             - 'away_from_side': Away from the nearest side of the whole triangle,
               or from both if two are equally near. This mostly selects downward
               triangles.
+
+            The defaults of *edge_rule* and *vertex_rule* are different so that
+            their preferences for upward and downward triangles partly cancel.
 
         center_along : {'t', 'l', 'r'}, default: 't'
             Axis along which points exactly on the center are assigned, i.e., on
