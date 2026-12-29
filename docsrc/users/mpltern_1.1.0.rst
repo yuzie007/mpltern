@@ -1,4 +1,4 @@
-mpltern 1.1.0 (2026-XX-XX)
+mpltern 1.1.0 (2026-12-XX)
 ==========================
 
 **Matplotlib 3.4.0-3.11.x**
@@ -33,6 +33,16 @@ When bins were removed by ``mincnt`` or by NaN from ``reduce_C_function``,
 ``ax.hexbin`` could draw all the hexagons at shifted positions or raise
 ``IndexError``, and ``ax.tribin`` could draw downward triangles as upward ones.
 The remaining bins are now drawn correctly.
+
+.. |matplotlib3.8.1| replace:: ``matplotlib>=3.8.1``
+.. _matplotlib3.8.1: https://matplotlib.org/stable/api/prev_api_changes/api_changes_3.8.1.html#default-behaviour-of-hexbin-with-c-provided-requires-at-least-1-point
+
+If ``C`` is given, empty bins are now not displayed by default,
+as in :doc:`mpltern 1.0.0 <mpltern_1.0.0>` and in |matplotlib3.8.1|_
+(https://github.com/matplotlib/matplotlib/pull/27179).
+Since :doc:`mpltern 1.0.1 <mpltern_1.0.1>`, they were also given to ``reduce_C_function``,
+which raised ``ValueError`` for, e.g., ``np.max``.
+To display them, e.g., as zeros for ``np.sum``, specify ``mincnt=0``.
 
 ``get_integer_triangular_grid``
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
