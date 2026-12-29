@@ -8,6 +8,7 @@ def calc_ternary_indices(
     r,
     gridsize: int,
     extent: Sequence[float],
+    edge_tiebreaker: str = "cyclic",
     center_tiebreaker: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
@@ -60,9 +61,12 @@ def calc_ternary_indices(
     # interior hexagon gets two vertices, except for one at or next to the center
     # of the triangle, which gets three.
     #
-    # If two axes have the smallest index, one of them is selected in the same way
-    # as for edges below. On the center of the triangle, all the three indices are
-    # equal, and the axis given by `center_tiebreaker` is corrected.
+    # If two axes have the smallest index, one of them is selected circularly,
+    # i.e., the preceding one for excess == -1 and the following one for
+    # excess == +1, where t precedes l, l precedes r, and r precedes t.
+    #
+    # On the center of the triangle, all the three indices are equal, and the axis
+    # given by `center_tiebreaker` is corrected.
     is_vertex = is_max.all(axis=0)
     indices0 = np.array([it0, il0, ir0])
     is_min = indices0 == indices0.min(axis=0)
@@ -73,26 +77,33 @@ def calc_ternary_indices(
     is_max = np.where(is_vertex, is_following, is_max)
     is_center = is_vertex & is_min.all(axis=0)
 
-    # If two axes tie, the point is on the edge shared by two hexagons, and
-    # correcting either axis gives one of them. To select one, the axes are
-    # ordered circularly, i.e., t precedes l, l precedes r, and r precedes t.
-    # The hexagon with the larger index on the preceding axis is selected.
+    # If two axes tie, i.e., have the same largest rounding error, the point is on
+    # the edge shared by two hexagons, and correcting either axis gives one of
+    # them. The axis to be corrected is selected by the order of the two axes. For
+    # "cyclic", t precedes l, l precedes r, and r precedes t. For "anticyclic", the
+    # order is reversed.
     #
     # - excess == -1: The preceding axis is corrected, i.e., increased by one.
-    #   Example: (0.4, 0.4, 0.2) -> (0, 0, 0) -> (1, 0, 0)
+    #   Example for "cyclic": (0.4, 0.4, 0.2) -> (0, 0, 0) -> (1, 0, 0)
     # - excess == +1: The following axis is corrected, i.e., decreased by one.
-    #   Example: (0.5, 0.5, 0.0) -> (1, 1, 0) -> (1, 0, 0)
+    #   Example for "cyclic": (0.5, 0.5, 0.0) -> (1, 1, 0) -> (1, 0, 0)
     #
-    # In this way, each hexagon gets one of every two opposite edges, and the
-    # three axes are treated equivalently.
+    # The two examples are on the same edge, and both the corrections give the same
+    # hexagon. In this way, each hexagon gets one of every two opposite edges, and
+    # the three axes are treated equivalently.
     #
-    # To increase the index, the preceding axis is selected, and thus an axis
-    # loses the tie if the previous one also has the largest error. To decrease
-    # the index, it loses if the next one also has the largest error. Without a
-    # tie, the axis with the largest error never loses.
+    # For "cyclic", an axis thus loses the tie if the previous one also has the
+    # largest error for excess == -1, or if the next one also has for excess == +1.
+    # For "anticyclic", the previous and the next ones are swapped. Without a tie,
+    # the axis with the largest error never loses.
     prev_is_max = np.roll(is_max, +1, axis=0)
     next_is_max = np.roll(is_max, -1, axis=0)
-    loses_tie = np.where(excess < 0, prev_is_max, next_is_max)
+    if edge_tiebreaker == "cyclic":
+        loses_tie = np.where(excess < 0, prev_is_max, next_is_max)
+    elif edge_tiebreaker == "anticyclic":
+        loses_tie = np.where(excess < 0, next_is_max, prev_is_max)
+    else:
+        raise ValueError(f"Unknown edge_tiebreaker: {edge_tiebreaker!r}")
 
     # axis to be corrected
     axis = np.argmax(is_max & ~loses_tie, axis=0)

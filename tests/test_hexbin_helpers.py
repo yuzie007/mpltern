@@ -68,6 +68,25 @@ def test_vertices(gridsize: int, center: tuple[int, int, int]) -> None:
     np.testing.assert_array_equal(counts, counts_ref)
 
 
+@pytest.mark.parametrize("a, b", [(1, 0), (2, 1)])
+# expected: axes toward which points on the l-r, r-t, and t-l edges are assigned
+@pytest.mark.parametrize(
+    "tiebreaker, expected", [("cyclic", "lrt"), ("anticyclic", "rtl")]
+)
+def test_edge_tiebreaker(tiebreaker: str, expected: str, a: int, b: int) -> None:
+    """Test if points on edges are assigned to the correct hexagons."""
+    # points on the l-r, r-t, and t-l edges
+    # The first rounding gives too large indices for (1, 0) and too small ones for
+    # (2, 1).
+    points = np.array([(b, a, a), (a, b, a), (a, a, b)]).T
+    n = 2 * a + b
+    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+        *points, 1, (0, n, 0, n, 0, n), edge_tiebreaker=tiebreaker)
+    selected = "".join("tlr"[i] for i in np.argmax(indices, axis=0))
+    np.testing.assert_array_equal(np.sum(indices, axis=0), 1)
+    assert selected == expected
+
+
 @pytest.mark.parametrize("gridsize, tiebreaker, expected", centers)
 def test_center_tiebreaker(
     gridsize: int,
