@@ -2,7 +2,16 @@ import numpy as np
 from typing import Sequence
 
 
-def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
+def calc_ternary_indices(
+    t,
+    l,
+    r,
+    gridsize: int,
+    extent: Sequence[float],
+    edge_tiebreaker: str = "cyclic",
+    vertex_tiebreaker: str = "cyclic",
+    center_tiebreaker: str = "t",
+):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
     # side lengths along ternary axes
@@ -10,43 +19,115 @@ def calc_ternary_indices(t, l, r, gridsize: int, extent: Sequence[float]):
     sl = (lmax - lmin) / gridsize
     sr = (rmax - rmin) / gridsize
 
-    # ternary coordinates in fraction of (st, sl, sr)
-    ft = (t - tmin) / st
-    fl = (l - lmin) / sl
-    fr = (r - rmin) / sr
+    # ternary coordinates in units of (st, sl, sr) / 6
+    # In these units, hexagon centers are multiples of 6, and the midpoints of
+    # hexagon edges and hexagon vertices are multiples of 3 and 2, respectively.
+    # They are thus all integers, and their rounding errors tie exactly.
+    ft6 = 6 * (t - tmin) / st
+    fl6 = 6 * (l - lmin) / sl
+    fr6 = 6 * (r - rmin) / sr
 
-    # first rounding
-    it0 = np.rint(ft).astype(int)
-    il0 = np.rint(fl).astype(int)
-    ir0 = np.rint(fr).astype(int)
+    # Round to the nearest hexagon indices. Half-integers are always rounded up,
+    # unlike `np.rint`, which rounds them to even and thus distributes points on
+    # hexagon edges unevenly.
+    it0 = np.floor((ft6 + 3) / 6).astype(int)
+    il0 = np.floor((fl6 + 3) / 6).astype(int)
+    ir0 = np.floor((fr6 + 3) / 6).astype(int)
 
-    # When the point is close to a corner of a hexagon, it0 + il0 + ir0 does
-    # not agree with gridsize. In such a case, the ternary coordinate that is
-    # the furthest from the first rounded integer should be corrected.
+    # The indices of a hexagon must sum to `gridsize`, but the sum can differ by
+    # one because the coordinates are rounded independently. This occurs in the
+    # triangle around each corner of the hexagons whose vertices are the
+    # midpoints of the three edges meeting there. In such a case, the index with
+    # the largest rounding error is corrected to give the nearest hexagon.
     # https://www.redblobgames.com/grids/hexagons/#rounding
     # https://stackoverflow.com/a/37205672
+    excess = it0 + il0 + ir0 - gridsize  # -1, 0, or 1
 
-    # check if the point is close to a corner of a hexagon
-    b0 = it0 + il0 + ir0 == gridsize
+    # axes with the largest rounding error
+    errors = np.array([abs(ft6 - 6 * it0), abs(fl6 - 6 * il0), abs(fr6 - 6 * ir0)])
+    is_max = errors == errors.max(axis=0)
 
-    # differences from the first rounded values
-    dt = ft - it0
-    dl = fl - il0
-    dr = fr - ir0
+    # If all the three axes tie, the point is on the vertex shared by three
+    # hexagons, and correcting any axis gives one of them. The axis with the
+    # smallest index is that for the nearest side of the triangle. For "cyclic",
+    # the axis preceding it is corrected, where t precedes l, l precedes r, and r
+    # precedes t. For "anticyclic", the order is reversed.
+    #
+    # - excess == -1: The index of the preceding axis is increased by one.
+    #   Example for "cyclic": (1/3, 4/3, 4/3) -> (0, 1, 1) -> (0, 1, 2)
+    # - excess == +1: The index of the preceding axis is decreased by one.
+    #   Example for "cyclic": (2/3, 5/3, 5/3) -> (1, 2, 2) -> (1, 2, 1)
+    #
+    # The points are thus assigned along the nearest side, and the direction
+    # alternates from one line of vertices to the next. In this way, each interior
+    # hexagon gets two vertices, except for one at or next to the center of the
+    # triangle, which gets three.
+    #
+    # If two axes have the smallest index, one of them is selected in the same
+    # order, i.e., the following one for excess == -1 and the preceding one for
+    # excess == +1.
+    #
+    # On the center of the triangle, all the three indices are equal, and the axis
+    # given by `center_tiebreaker` is corrected.
+    is_vertex = is_max.all(axis=0)
+    indices0 = np.array([it0, il0, ir0])
+    is_min = indices0 == indices0.min(axis=0)
+    prev_is_min = np.roll(is_min, +1, axis=0)
+    next_is_min = np.roll(is_min, -1, axis=0)
+    if vertex_tiebreaker == "cyclic":
+        is_nearest = is_min & ~np.where(excess < 0, next_is_min, prev_is_min)
+        is_corrected = np.roll(is_nearest, -1, axis=0)
+    elif vertex_tiebreaker == "anticyclic":
+        is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
+        is_corrected = np.roll(is_nearest, +1, axis=0)
+    else:
+        raise ValueError(f"Unknown vertex_tiebreaker: {vertex_tiebreaker!r}")
+    is_max = np.where(is_vertex, is_corrected, is_max)
+    is_center = is_vertex & is_min.all(axis=0)
 
-    # which axis shows the largest difference from the first rounded value
-    i0 = np.stack((abs(dt), abs(dl), abs(dr)), axis=0).argmax(axis=0)
+    # If two axes tie, i.e., have the same largest rounding error, the point is on
+    # the edge shared by two hexagons, and correcting either axis gives one of
+    # them. The axis to be corrected is selected by the order of the two axes. For
+    # "cyclic", t precedes l, l precedes r, and r precedes t, and the points are
+    # assigned from the preceding to the following axis. For "anticyclic", the
+    # order is reversed.
+    #
+    # - excess == -1: The following axis is corrected, i.e., increased by one.
+    #   Example for "cyclic": (0.4, 0.4, 0.2) -> (0, 0, 0) -> (0, 1, 0)
+    # - excess == +1: The preceding axis is corrected, i.e., decreased by one.
+    #   Example for "cyclic": (0.5, 0.5, 0.0) -> (1, 1, 0) -> (0, 1, 0)
+    #
+    # The two examples are on the same edge, and both the corrections give the same
+    # hexagon. In this way, each hexagon gets one of every two opposite edges, and
+    # the three axes are treated equivalently.
+    #
+    # For "cyclic", an axis thus loses the tie if the next one also has the largest
+    # error for excess == -1, or if the previous one also has for excess == +1. For
+    # "anticyclic", the next and the previous ones are swapped. Without a tie,
+    # the axis with the largest error never loses.
+    prev_is_max = np.roll(is_max, +1, axis=0)
+    next_is_max = np.roll(is_max, -1, axis=0)
+    if edge_tiebreaker == "cyclic":
+        loses_tie = np.where(excess < 0, next_is_max, prev_is_max)
+    elif edge_tiebreaker == "anticyclic":
+        loses_tie = np.where(excess < 0, prev_is_max, next_is_max)
+    else:
+        raise ValueError(f"Unknown edge_tiebreaker: {edge_tiebreaker!r}")
 
-    # last rounding
-    it = np.where(b0, it0, np.where(i0 == 0, gridsize - (il0 + ir0), it0))
-    il = np.where(b0, il0, np.where(i0 == 1, gridsize - (ir0 + it0), il0))
-    ir = np.where(b0, ir0, np.where(i0 == 2, gridsize - (it0 + il0), ir0))
+    # axis to be corrected
+    axis = np.argmax(is_max & ~loses_tie, axis=0)
+    axis = np.where(is_center, "tlr".index(center_tiebreaker), axis)
+
+    # Correct only the selected axis. Nothing changes if excess == 0.
+    it = it0 - excess * (axis == 0)
+    il = il0 - excess * (axis == 1)
+    ir = ir0 - excess * (axis == 2)
 
     return st, sl, sr, it, il, ir
 
 
 def ternary_to_serial(gridsize: int, it: int, il: int, ir: int) -> int:
-    """Convert serial index of hexagons from ternary indices.
+    """Convert ternary indices of hexagons to serial index.
 
     Parameters
     ----------
@@ -94,7 +175,7 @@ def ternary_to_serial(gridsize: int, it: int, il: int, ir: int) -> int:
 
 
 def serial_to_ternary(gridsize: int, i: int) -> Sequence[int]:
-    """Convert ternary indices of hexagons to serial index.
+    """Convert serial index of hexagons to ternary indices.
 
     Parameters
     ----------

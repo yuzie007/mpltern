@@ -312,6 +312,8 @@ class TernaryAxes(TernaryAxesBase):
                cmap=None, norm=None, vmin=None, vmax=None,
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
+               *, edge_tiebreaker='cyclic', vertex_tiebreaker='cyclic',
+               center_tiebreaker='t',
                **kwargs):
         """
         Make a 2D hexagonal binning plot of points *t*, *l*, *r*.
@@ -319,7 +321,7 @@ class TernaryAxes(TernaryAxesBase):
         If *C* is *None*, the value of the hexagon is determined by the number
         of points in the hexagon. Otherwise, *C* specifies values at the
         coordinate (t[i], l[i], r[i]).
-        For each triangle, these values are reduced using *reduce_C_function*.
+        For each hexagon, these values are reduced using *reduce_C_function*.
 
         Parameters
         ----------
@@ -364,6 +366,33 @@ class TernaryAxes(TernaryAxesBase):
         extent : 6-tuple of float, default: *None*
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
             The default assigns the limits based on *tlim*, *llim*, *rlim*.
+
+        edge_tiebreaker : {'cyclic', 'anticyclic'}, default: 'cyclic'
+            Direction to assign points exactly on the edge shared by two
+            hexagons, which are equally close to both.
+
+            - 'cyclic': From *t* to *l*, from *l* to *r*, and from *r* to *t*
+              on the edges between them.
+            - 'anticyclic': The opposite directions.
+
+        vertex_tiebreaker : {'cyclic', 'anticyclic'}, default: 'cyclic'
+            Direction to assign points exactly on the vertex shared by three
+            hexagons, which are equally close to all of them. They are assigned
+            along the nearest side of the triangle.
+
+            - 'cyclic': From *t* to *l* along the side of *r* = 0, from *l* to
+              *r* along that of *t* = 0, and from *r* to *t* along that of
+              *l* = 0, for the vertices closest to the side. The direction
+              alternates from one line of vertices to the next.
+            - 'anticyclic': The opposite directions.
+
+            See *center_tiebreaker* for points exactly on the center.
+
+        center_tiebreaker : {'t', 'l', 'r'}, default: 't'
+            Axis to break the tie for points exactly on the center, where three
+            hexagons meet. The hexagon on the line through the center and the
+            corner for this axis is selected. This matters only if *gridsize*
+            is not a multiple of 3; otherwise, the center is inside a hexagon.
 
         Returns
         -------
@@ -422,6 +451,13 @@ class TernaryAxes(TernaryAxesBase):
         --------
         tribin : 2D histogram triangular bins
         """
+        _api.check_in_list(
+            ['cyclic', 'anticyclic'], edge_tiebreaker=edge_tiebreaker)
+        _api.check_in_list(
+            ['cyclic', 'anticyclic'], vertex_tiebreaker=vertex_tiebreaker)
+        _api.check_in_list(
+            ['t', 'l', 'r'], center_tiebreaker=center_tiebreaker)
+
         self._process_unit_info(
             [("t", t), ("l", l), ("r", r)], kwargs, convert=False)
 
@@ -445,7 +481,8 @@ class TernaryAxes(TernaryAxesBase):
         n = (gridsize + 1) * (gridsize + 2) // 2
 
         st, sl, sr, it, il, ir = hexbin_helpers.calc_ternary_indices(
-            t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax))
+            t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax),
+            edge_tiebreaker, vertex_tiebreaker, center_tiebreaker)
 
         # flat indices, plus one so that out-of-range points go to position 0.
         indices = hexbin_helpers.ternary_to_serial(gridsize, it, il, ir) + 1
