@@ -138,6 +138,16 @@ def test_center_tiebreaker(
     np.testing.assert_array_equal(np.ravel(indices), expected)
 
 
+@pytest.mark.parametrize(
+    "option", ["edge_tiebreaker", "vertex_tiebreaker", "center_tiebreaker"]
+)
+def test_unknown_option(option: str) -> None:
+    """Test if unknown values of the options raise an error."""
+    with pytest.raises(ValueError, match=f"Unknown {option}"):
+        hexbin_helpers.calc_ternary_indices(
+            *np.ones((3, 1)), 3, (0, 3, 0, 3, 0, 3), **{option: "unknown"})
+
+
 def test_calc_serial_index_of_hexagons():
     fname = f"hexbin_indices.txt"
     fname = os.path.join(os.path.dirname(__file__), fname)

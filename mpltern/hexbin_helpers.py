@@ -114,6 +114,9 @@ def calc_ternary_indices(
     else:
         raise ValueError(f"Unknown edge_tiebreaker: {edge_tiebreaker!r}")
 
+    if center_tiebreaker not in ("t", "l", "r"):
+        raise ValueError(f"Unknown center_tiebreaker: {center_tiebreaker!r}")
+
     # axis to be corrected
     axis = np.argmax(is_max & ~loses_tie, axis=0)
     axis = np.where(is_center, "tlr".index(center_tiebreaker), axis)

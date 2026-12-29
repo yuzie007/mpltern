@@ -55,6 +55,14 @@ def test_center_tiebreaker(step_back, tiebreaker, expected):
     np.testing.assert_array_equal(np.ravel(indices), expected)
 
 
+@pytest.mark.parametrize("option", ["vertex_step_back", "center_tiebreaker"])
+def test_unknown_option(option):
+    """Test if unknown values of the options raise an error."""
+    with pytest.raises(ValueError, match=f"Unknown {option}"):
+        tribin_helpers.calc_ternary_indices(
+            *np.ones((3, 1)), 3, (0, 3, 0, 3, 0, 3), **{option: "unknown"})
+
+
 def test_calc_serial_index_of_hexagons():
     fname = f"tribin_indices.txt"
     fname = os.path.join(os.path.dirname(__file__), fname)

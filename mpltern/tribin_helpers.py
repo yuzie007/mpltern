@@ -65,6 +65,9 @@ def _assign_vertices(
     "above-smallest", i.e., into a downward and an upward triangle,
     respectively, which are the ones not selected for the surrounding vertices.
     """
+    if center_tiebreaker not in ("t", "l", "r"):
+        raise ValueError(f"Unknown center_tiebreaker: {center_tiebreaker!r}")
+
     is_vertex = it + il + ir == gridsize
     is_center = is_vertex & (it == il) & (il == ir)
 
@@ -75,7 +78,7 @@ def _assign_vertices(
         threshold = np.minimum(np.minimum(it, il), ir) + 1
         center_steps = [axis == center_tiebreaker for axis in "tlr"]
     else:
-        raise ValueError(f"Unknown step_back: {step_back!r}")
+        raise ValueError(f"Unknown vertex_step_back: {step_back!r}")
     step_t = np.where(is_center, center_steps[0], is_vertex & (it >= threshold))
     step_l = np.where(is_center, center_steps[1], is_vertex & (il >= threshold))
     step_r = np.where(is_center, center_steps[2], is_vertex & (ir >= threshold))
