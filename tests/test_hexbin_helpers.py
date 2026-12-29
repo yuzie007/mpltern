@@ -3,8 +3,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mpltern import hexbin_helpers
 from mpltern.datasets import get_integer_triangular_grid
+from mpltern.hexbin_helpers import (
+    calc_ternary_indices,
+    serial_to_ternary,
+    ternary_to_serial,
+)
 
 # hexagons that the center is assigned to
 centers = (
@@ -30,8 +34,8 @@ def test_edge_midpoints(gridsize: int) -> None:
     points = points[:, (points % 2 == 1).any(axis=0)]
 
     extent = (0, 2 * gridsize, 0, 2 * gridsize, 0, 2 * gridsize)
-    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(*points, gridsize, extent)
-    i = hexbin_helpers.ternary_to_serial(gridsize, *indices)
+    _, _, _, *indices = calc_ternary_indices(*points, gridsize, extent)
+    i = ternary_to_serial(gridsize, *indices)
 
     n = (gridsize + 1) * (gridsize + 2) // 2
     counts = np.bincount(i, minlength=n)
@@ -40,7 +44,7 @@ def test_edge_midpoints(gridsize: int) -> None:
     # Each edge is shared by two hexagons, and thus each hexagon should get half
     # of its edges inside the triangle, i.e., 3 for the interior hexagons, 2 for
     # those on the sides, and 1 for those on the corners.
-    centers = np.array(hexbin_helpers.serial_to_ternary(gridsize, np.arange(n)))
+    centers = np.array(serial_to_ternary(gridsize, np.arange(n)))
     counts_ref = 3 - (centers == 0).sum(axis=0)
     np.testing.assert_array_equal(counts, counts_ref)
 
@@ -58,9 +62,9 @@ def test_vertices(
     points = points[:, (points % 3 != 0).all(axis=0)]
 
     extent = (0, 3 * gridsize, 0, 3 * gridsize, 0, 3 * gridsize)
-    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+    _, _, _, *indices = calc_ternary_indices(
         *points, gridsize, extent, vertex_tiebreaker=tiebreaker)
-    i = hexbin_helpers.ternary_to_serial(gridsize, *indices)
+    i = ternary_to_serial(gridsize, *indices)
 
     n = (gridsize + 1) * (gridsize + 2) // 2
     counts = np.bincount(i, minlength=n)
@@ -68,9 +72,9 @@ def test_vertices(
     # Each vertex is shared by three hexagons, and thus the interior hexagons
     # should get 2, and those on the sides 1. Those on the corners get 0, and
     # the one at (or next to) the center gets the remaining one.
-    centers = np.array(hexbin_helpers.serial_to_ternary(gridsize, np.arange(n)))
+    centers = np.array(serial_to_ternary(gridsize, np.arange(n)))
     counts_ref = 2 - (centers == 0).sum(axis=0)
-    counts_ref[hexbin_helpers.ternary_to_serial(gridsize, *center)] += 1
+    counts_ref[ternary_to_serial(gridsize, *center)] += 1
     np.testing.assert_array_equal(counts, counts_ref)
 
 
@@ -86,7 +90,7 @@ def test_edge_tiebreaker(tiebreaker: str, expected: str, a: int, b: int) -> None
     # (2, 1).
     points = np.array([(b, a, a), (a, b, a), (a, a, b)]).T
     n = 2 * a + b
-    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+    _, _, _, *indices = calc_ternary_indices(
         *points, 1, (0, n, 0, n, 0, n), edge_tiebreaker=tiebreaker)
     selected = "".join("tlr"[i] for i in np.argmax(indices, axis=0))
     np.testing.assert_array_equal(np.sum(indices, axis=0), 1)
@@ -119,7 +123,7 @@ def test_vertex_tiebreaker(
 ) -> None:
     """Test if points on vertices are assigned to the correct hexagons."""
     # The three axes should be equivalent.
-    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+    _, _, _, *indices = calc_ternary_indices(
         *np.roll(point, shift), 4, (0, 12, 0, 12, 0, 12),
         vertex_tiebreaker=tiebreaker)
     np.testing.assert_array_equal(np.ravel(indices), np.roll(expected, shift))
@@ -132,7 +136,7 @@ def test_center_tiebreaker(
     expected: tuple[int, int, int],
 ) -> None:
     """Test if the point on the center is assigned to the correct hexagon."""
-    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+    _, _, _, *indices = calc_ternary_indices(
         *np.ones((3, 1)), gridsize, (0, 3, 0, 3, 0, 3),
         center_tiebreaker=tiebreaker)
     np.testing.assert_array_equal(np.ravel(indices), expected)
@@ -144,7 +148,7 @@ def test_center_tiebreaker(
 def test_unknown_option(option: str) -> None:
     """Test if unknown values of the options raise an error."""
     with pytest.raises(ValueError, match=f"Unknown {option}"):
-        hexbin_helpers.calc_ternary_indices(
+        calc_ternary_indices(
             *np.ones((3, 1)), 3, (0, 3, 0, 3, 0, 3), **{option: "unknown"})
 
 
@@ -157,12 +161,12 @@ def load_indices() -> np.ndarray:
 def test_ternary_to_serial() -> None:
     """Test if ternary indices of hexagons are converted to serial ones."""
     gridsize, it, il, ir, i = load_indices()
-    actual = hexbin_helpers.ternary_to_serial(gridsize, it, il, ir)
+    actual = ternary_to_serial(gridsize, it, il, ir)
     np.testing.assert_array_equal(actual, i)
 
 
 def test_serial_to_ternary() -> None:
     """Test if serial indices of hexagons are converted to ternary ones."""
     gridsize, it, il, ir, i = load_indices()
-    actual = hexbin_helpers.serial_to_ternary(gridsize, i)
+    actual = serial_to_ternary(gridsize, i)
     np.testing.assert_array_equal(actual, (it, il, ir))

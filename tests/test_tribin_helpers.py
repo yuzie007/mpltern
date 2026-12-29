@@ -3,7 +3,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mpltern import tribin_helpers
+from mpltern.tribin_helpers import (
+    calc_ternary_indices,
+    serial_to_ternary,
+    ternary_to_serial,
+)
 
 # vertices with gridsize=4 and the triangles that they are assigned to
 vertices = (
@@ -41,7 +45,7 @@ def test_vertex_step_back(i, step_back):
     """Test if points on vertices are assigned to the correct triangles."""
     points = np.array([_[0] for _ in vertices], dtype=float).T
     expected = np.array([_[i] for _ in vertices]).T
-    _, _, _, *indices = tribin_helpers.calc_ternary_indices(
+    _, _, _, *indices = calc_ternary_indices(
         *points, 4, (0, 4, 0, 4, 0, 4), vertex_step_back=step_back)
     np.testing.assert_array_equal(indices, expected)
 
@@ -49,7 +53,7 @@ def test_vertex_step_back(i, step_back):
 @pytest.mark.parametrize("step_back, tiebreaker, expected", centers)
 def test_center_tiebreaker(step_back, tiebreaker, expected):
     """Test if the point on the center is assigned to the correct triangle."""
-    _, _, _, *indices = tribin_helpers.calc_ternary_indices(
+    _, _, _, *indices = calc_ternary_indices(
         *np.ones((3, 1)), 3, (0, 3, 0, 3, 0, 3),
         vertex_step_back=step_back, center_tiebreaker=tiebreaker)
     np.testing.assert_array_equal(np.ravel(indices), expected)
@@ -59,7 +63,7 @@ def test_center_tiebreaker(step_back, tiebreaker, expected):
 def test_unknown_option(option):
     """Test if unknown values of the options raise an error."""
     with pytest.raises(ValueError, match=f"Unknown {option}"):
-        tribin_helpers.calc_ternary_indices(
+        calc_ternary_indices(
             *np.ones((3, 1)), 3, (0, 3, 0, 3, 0, 3), **{option: "unknown"})
 
 
@@ -72,12 +76,12 @@ def load_indices() -> np.ndarray:
 def test_ternary_to_serial() -> None:
     """Test if ternary indices of triangles are converted to serial ones."""
     gridsize, it, il, ir, i = load_indices()
-    actual = tribin_helpers.ternary_to_serial(gridsize, it, il, ir)
+    actual = ternary_to_serial(gridsize, it, il, ir)
     np.testing.assert_array_equal(actual, i)
 
 
 def test_serial_to_ternary() -> None:
     """Test if serial indices of triangles are converted to ternary ones."""
     gridsize, it, il, ir, i = load_indices()
-    actual = tribin_helpers.serial_to_ternary(gridsize, i)
+    actual = serial_to_ternary(gridsize, i)
     np.testing.assert_array_equal(actual, (it, il, ir))
