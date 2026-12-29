@@ -356,8 +356,8 @@ class TernaryAxes(TernaryAxesBase):
         yscale : {'linear', 'log'}, default: 'linear'
             Ignored in mpltern and always linear scales on all three axes.
 
-        mincnt : int > 0, default: *None*
-            If not *None*, only display cells with more than *mincnt*
+        mincnt : int >= 0, default: *None*
+            If not *None*, only display cells with at least *mincnt*
             number of points in the cell.
 
         marginals : bool, default: *False*
@@ -501,7 +501,7 @@ class TernaryAxes(TernaryAxesBase):
             for i in range(len(C)):
                 Cs[indices[i]].append(C[i])
             if mincnt is None:
-                mincnt = 0
+                mincnt = 1
             accum = np.array(
                 [reduce_C_function(acc) if len(acc) >= mincnt else np.nan
                  for acc in Cs[1:]],  # [1:] drops out-of-range points.
@@ -638,8 +638,8 @@ class TernaryAxes(TernaryAxesBase):
         yscale : {'linear', 'log'}, default: 'linear'
             Ignored in mpltern and always linear scales on all three axes.
 
-        mincnt : int > 0, default: *None*
-            If not *None*, only display cells with more than *mincnt*
+        mincnt : int >= 0, default: *None*
+            If not *None*, only display cells with at least *mincnt*
             number of points in the cell.
 
         marginals : bool, default: *False*
@@ -775,7 +775,7 @@ class TernaryAxes(TernaryAxesBase):
             for i in range(len(C)):
                 Cs[indices[i]].append(C[i])
             if mincnt is None:
-                mincnt = 0
+                mincnt = 1
             accum = np.array(
                 [reduce_C_function(acc) if len(acc) >= mincnt else np.nan
                  for acc in Cs[1:]],  # [1:] drops out-of-range points.

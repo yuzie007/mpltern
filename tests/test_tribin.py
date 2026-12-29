@@ -49,7 +49,7 @@ def test_weights(fig_test, fig_ref):
     t, l, r = np.random.dirichlet(alpha=(2.0, 4.0, 8.0), size=size).T
 
     ax = fig_test.add_subplot(projection="ternary")
-    ax.tribin(t, l, r, C=[1] * size, gridsize=10, reduce_C_function=sum)
+    ax.tribin(t, l, r, C=[1] * size, gridsize=10, mincnt=0, reduce_C_function=sum)
 
     ax = fig_ref.add_subplot(projection="ternary")
     ax.tribin(t, l, r, gridsize=10)
@@ -131,9 +131,13 @@ def test_ndarray_cast():
     ax.tribin(tn0, tn1, tn2, gridsize=10, edgecolors="none")
 
 
-@pytest.mark.parametrize("kwargs", [{"mincnt": 1}, {"C": np.ones(200)}])
-@pytest.mark.filterwarnings("ignore:Mean of empty slice")
-@pytest.mark.filterwarnings("ignore:invalid value encountered")
+@pytest.mark.parametrize("kwargs", [
+    {"mincnt": 1},
+    {"C": np.ones(200)},
+    {"C": np.ones(200), "reduce_C_function": np.sum},
+    {"C": np.ones(200), "reduce_C_function": np.max},
+])
+@pytest.mark.filterwarnings("error:Mean of empty slice")
 def test_empty_bins(kwargs):
     """Test if removing empty bins does not affect the other polygons."""
     np.random.seed(19680801)
