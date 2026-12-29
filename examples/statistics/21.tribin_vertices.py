@@ -26,16 +26,29 @@ from mpltern.tribin_helpers import calc_ternary_indices
 
 # This uses an internal function of mpltern only for illustration.
 def draw_arrows(ax, t, l, r, gridsize, **kwargs):
-    """Draw arrows from vertices to the centers of the selected triangles."""
+    """Draw arrows from vertices toward the centers of the selected triangles."""
     extent = (0, gridsize, 0, gridsize, 0, gridsize)
     indices = calc_ternary_indices(t, l, r, gridsize, extent, **kwargs)[3:]
     shift = (gridsize - sum(indices)) / 3  # from the indices to the center
-    dt, dl, dr = (i + shift - x for i, x in zip(indices, (t, l, r)))
+    scale = 0.6  # shortened not to overlap with the counts
+    dt, dl, dr = (scale * (i + shift - x) for i, x in zip(indices, (t, l, r)))
     ax.quiver(
         t, l, r, dt, dl, dr, color="C3",
         angles="xy", scale_units="xy", scale=1, width=0.008,
         clip_on=False, zorder=3,
     )
+
+
+def add_counts(ax, pc):
+    """Show the counts at the centers of the bins."""
+    vertices = np.array([path.vertices[:-1] for path in pc.get_paths()])
+    centers = vertices.mean(axis=1) + pc.get_offsets()
+    centers = ax.transProjection.inverted().transform(centers)
+    for center, count in zip(centers, pc.get_array()):
+        ax.text(
+            *center, f"{count:.0f}", color="k" if count < 2 else "w",
+            ha="center", va="center_baseline", zorder=4,
+        )
 
 
 # %%
@@ -66,6 +79,7 @@ for i, vertex_step_back in enumerate(["largest", "above-smallest"]):
     )
     ax.scatter(t, l, r, color="C3", clip_on=False, zorder=3)
     draw_arrows(ax, t, l, r, gridsize, vertex_step_back=vertex_step_back)
+    add_counts(ax, pc)
     ax.set_title(f'vertex_step_back="{vertex_step_back}"', pad=42)
     for axis in [ax.taxis, ax.laxis, ax.raxis]:
         axis.set_major_locator(MultipleLocator(1))
@@ -95,7 +109,7 @@ for i, vertex_step_back in enumerate(["largest", "above-smallest"]):
     for j, center_tiebreaker in enumerate(["t", "l", "r"]):
         k = 3 * i + j + 1
         ax = fig.add_subplot(2, 3, k, projection="ternary", ternary_sum=gridsize)
-        ax.tribin(
+        pc = ax.tribin(
             t, l, r, gridsize=gridsize,
             vertex_step_back=vertex_step_back,
             center_tiebreaker=center_tiebreaker,
@@ -107,6 +121,7 @@ for i, vertex_step_back in enumerate(["largest", "above-smallest"]):
             vertex_step_back=vertex_step_back,
             center_tiebreaker=center_tiebreaker,
         )
+        add_counts(ax, pc)
         ax.set_title(f'"{vertex_step_back}", "{center_tiebreaker}"', pad=42)
         for axis in [ax.taxis, ax.laxis, ax.raxis]:
             axis.set_major_locator(MultipleLocator(1))
