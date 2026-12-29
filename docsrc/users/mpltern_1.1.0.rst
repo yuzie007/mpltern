@@ -16,6 +16,16 @@ as possible, which can be controlled by the new options ``vertex_step_back``
 and ``center_tiebreaker``.
 See :doc:`gallery <../gallery/statistics/21.tribin_vertices>`.
 
+``hexbin`` for points on hexagon borders
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Points exactly on edges or vertices of hexagons in ``ax.hexbin`` are now
+assigned to one of the nearest hexagons in such a way that the three axes are
+treated equivalently, except at the center of the triangle.
+This can be controlled by the new options ``edge_tiebreaker``,
+``vertex_tiebreaker``, and ``center_tiebreaker``.
+See :doc:`gallery <../gallery/statistics/20.hexbin_borders>`.
+
 ``hexbin`` and ``tribin`` with empty bins removed
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
