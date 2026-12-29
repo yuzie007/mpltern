@@ -321,7 +321,7 @@ class TernaryAxes(TernaryAxesBase):
         If *C* is *None*, the value of the hexagon is determined by the number
         of points in the hexagon. Otherwise, *C* specifies values at the
         coordinate (t[i], l[i], r[i]).
-        For each triangle, these values are reduced using *reduce_C_function*.
+        For each hexagon, these values are reduced using *reduce_C_function*.
 
         Parameters
         ----------
