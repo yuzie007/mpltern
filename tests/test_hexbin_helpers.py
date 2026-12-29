@@ -45,15 +45,21 @@ def test_edge_midpoints(gridsize: int) -> None:
     np.testing.assert_array_equal(counts, counts_ref)
 
 
+@pytest.mark.parametrize("tiebreaker", ["cyclic", "anticyclic"])
 @pytest.mark.parametrize("gridsize, center", [(5, (1, 2, 2)), (6, (2, 2, 2))])
-def test_vertices(gridsize: int, center: tuple[int, int, int]) -> None:
+def test_vertices(
+    gridsize: int,
+    center: tuple[int, int, int],
+    tiebreaker: str,
+) -> None:
     """Test if points on vertices are distributed evenly to hexagons."""
     # Points with coordinates not divisible by 3 are on vertices.
     points = np.array(get_integer_triangular_grid(3 * gridsize))
     points = points[:, (points % 3 != 0).all(axis=0)]
 
     extent = (0, 3 * gridsize, 0, 3 * gridsize, 0, 3 * gridsize)
-    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(*points, gridsize, extent)
+    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+        *points, gridsize, extent, vertex_tiebreaker=tiebreaker)
     i = hexbin_helpers.ternary_to_serial(gridsize, *indices)
 
     n = (gridsize + 1) * (gridsize + 2) // 2
@@ -85,6 +91,38 @@ def test_edge_tiebreaker(tiebreaker: str, expected: str, a: int, b: int) -> None
     selected = "".join("tlr"[i] for i in np.argmax(indices, axis=0))
     np.testing.assert_array_equal(np.sum(indices, axis=0), 1)
     assert selected == expected
+
+
+points_for_vertex_tiebreaker = [
+    # the line of vertices closest to the side of t = 0
+    ((1, 4, 7), "cyclic", (0, 2, 2)),
+    ((1, 4, 7), "anticyclic", (0, 1, 3)),
+    # the next line, where the direction is reversed
+    ((2, 5, 5), "cyclic", (1, 1, 2)),
+    ((2, 5, 5), "anticyclic", (1, 2, 1)),
+    # equally close to the sides of t = 0 and l = 0
+    ((1, 1, 10), "cyclic", (0, 1, 3)),
+    ((1, 1, 10), "anticyclic", (1, 0, 3)),
+    ((2, 2, 8), "cyclic", (1, 1, 2)),
+    ((2, 2, 8), "anticyclic", (1, 1, 2)),
+]
+
+
+# points on vertices for gridsize == 4, where hexagon centers are multiples of 3
+@pytest.mark.parametrize("point, tiebreaker, expected", points_for_vertex_tiebreaker)
+@pytest.mark.parametrize("shift", [0, 1, 2])
+def test_vertex_tiebreaker(
+    point: tuple[int, int, int],
+    tiebreaker: str,
+    expected: tuple[int, int, int],
+    shift: int,
+) -> None:
+    """Test if points on vertices are assigned to the correct hexagons."""
+    # The three axes should be equivalent.
+    _, _, _, *indices = hexbin_helpers.calc_ternary_indices(
+        *np.roll(point, shift), 4, (0, 12, 0, 12, 0, 12),
+        vertex_tiebreaker=tiebreaker)
+    np.testing.assert_array_equal(np.ravel(indices), np.roll(expected, shift))
 
 
 @pytest.mark.parametrize("gridsize, tiebreaker, expected", centers)

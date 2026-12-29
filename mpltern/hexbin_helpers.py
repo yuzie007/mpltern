@@ -9,6 +9,7 @@ def calc_ternary_indices(
     gridsize: int,
     extent: Sequence[float],
     edge_tiebreaker: str = "cyclic",
+    vertex_tiebreaker: str = "cyclic",
     center_tiebreaker: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
@@ -47,23 +48,24 @@ def calc_ternary_indices(
     is_max = errors == errors.max(axis=0)
 
     # If all the three axes tie, the point is on the vertex shared by three
-    # hexagons, and correcting any axis gives one of them. The axis following the
-    # one with the smallest index, i.e., that for the nearest side of the
-    # triangle, is corrected.
+    # hexagons, and correcting any axis gives one of them. The axis with the
+    # smallest index is that for the nearest side of the triangle. For "cyclic",
+    # the axis following it is corrected, where t precedes l, l precedes r, and r
+    # precedes t. For "anticyclic", the order is reversed.
     #
     # - excess == -1: The index of the following axis is increased by one.
-    #   Example: (1/3, 4/3, 4/3) -> (0, 1, 1) -> (0, 2, 1)
+    #   Example for "cyclic": (1/3, 4/3, 4/3) -> (0, 1, 1) -> (0, 2, 1)
     # - excess == +1: The index of the following axis is decreased by one.
-    #   Example: (2/3, 5/3, 5/3) -> (1, 2, 2) -> (1, 1, 2)
+    #   Example for "cyclic": (2/3, 5/3, 5/3) -> (1, 2, 2) -> (1, 1, 2)
     #
-    # The points are thus assigned along the nearest side, alternately clockwise
-    # and anticlockwise from one line of vertices to the next. In this way, each
-    # interior hexagon gets two vertices, except for one at or next to the center
-    # of the triangle, which gets three.
+    # The points are thus assigned along the nearest side, and the direction
+    # alternates from one line of vertices to the next. In this way, each interior
+    # hexagon gets two vertices, except for one at or next to the center of the
+    # triangle, which gets three.
     #
-    # If two axes have the smallest index, one of them is selected circularly,
-    # i.e., the preceding one for excess == -1 and the following one for
-    # excess == +1, where t precedes l, l precedes r, and r precedes t.
+    # If two axes have the smallest index, one of them is selected in the same
+    # order, i.e., the preceding one for excess == -1 and the following one for
+    # excess == +1.
     #
     # On the center of the triangle, all the three indices are equal, and the axis
     # given by `center_tiebreaker` is corrected.
@@ -72,8 +74,14 @@ def calc_ternary_indices(
     is_min = indices0 == indices0.min(axis=0)
     prev_is_min = np.roll(is_min, +1, axis=0)
     next_is_min = np.roll(is_min, -1, axis=0)
-    is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
-    is_following = np.roll(is_nearest, +1, axis=0)
+    if vertex_tiebreaker == "cyclic":
+        is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
+        is_following = np.roll(is_nearest, +1, axis=0)
+    elif vertex_tiebreaker == "anticyclic":
+        is_nearest = is_min & ~np.where(excess < 0, next_is_min, prev_is_min)
+        is_following = np.roll(is_nearest, -1, axis=0)
+    else:
+        raise ValueError(f"Unknown vertex_tiebreaker: {vertex_tiebreaker!r}")
     is_max = np.where(is_vertex, is_following, is_max)
     is_center = is_vertex & is_min.all(axis=0)
 
