@@ -30,9 +30,9 @@ def calc_ternary_indices(
     # Round to the nearest hexagon indices. Half-integers are always rounded up,
     # unlike `np.rint`, which rounds them to even and thus distributes points on
     # hexagon edges unevenly.
-    it0 = np.floor((ft6 + 3) / 6).astype(int)
-    il0 = np.floor((fl6 + 3) / 6).astype(int)
-    ir0 = np.floor((fr6 + 3) / 6).astype(int)
+    it = np.floor((ft6 + 3) / 6).astype(int)
+    il = np.floor((fl6 + 3) / 6).astype(int)
+    ir = np.floor((fr6 + 3) / 6).astype(int)
 
     # The indices of a hexagon must sum to `gridsize`, but the sum can differ by
     # one because the coordinates are rounded independently. This occurs in the
@@ -41,10 +41,10 @@ def calc_ternary_indices(
     # the largest rounding error is corrected to give the nearest hexagon.
     # https://www.redblobgames.com/grids/hexagons/#rounding
     # https://stackoverflow.com/a/37205672
-    excess = it0 + il0 + ir0 - gridsize  # -1, 0, or 1
+    excess = it + il + ir - gridsize  # -1, 0, or 1
 
     # axes with the largest rounding error
-    errors = np.array([abs(ft6 - 6 * it0), abs(fl6 - 6 * il0), abs(fr6 - 6 * ir0)])
+    errors = np.array([abs(ft6 - 6 * it), abs(fl6 - 6 * il), abs(fr6 - 6 * ir)])
     is_max = errors == errors.max(axis=0)
 
     # If all the three axes tie, the point is on the vertex shared by three
@@ -70,8 +70,8 @@ def calc_ternary_indices(
     # On the center of the triangle, all the three indices are equal, and the axis
     # given by `center_tiebreaker` is corrected.
     is_vertex = is_max.all(axis=0)
-    indices0 = np.array([it0, il0, ir0])
-    is_min = indices0 == indices0.min(axis=0)
+    indices = np.array([it, il, ir])
+    is_min = indices == indices.min(axis=0)
     prev_is_min = np.roll(is_min, +1, axis=0)
     next_is_min = np.roll(is_min, -1, axis=0)
     if vertex_tiebreaker == "cyclic":
@@ -122,9 +122,9 @@ def calc_ternary_indices(
     axis = np.where(is_center, "tlr".index(center_tiebreaker), axis)
 
     # Correct only the selected axis. Nothing changes if excess == 0.
-    it = it0 - excess * (axis == 0)
-    il = il0 - excess * (axis == 1)
-    ir = ir0 - excess * (axis == 2)
+    it -= excess * (axis == 0)
+    il -= excess * (axis == 1)
+    ir -= excess * (axis == 2)
 
     return st, sl, sr, it, il, ir
 

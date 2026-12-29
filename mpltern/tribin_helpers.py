@@ -24,12 +24,12 @@ def calc_ternary_indices(
     fr = (r - rmin) / sr
 
     # first rounding
-    it0 = np.floor(ft).astype(int)
-    il0 = np.floor(fl).astype(int)
-    ir0 = np.floor(fr).astype(int)
+    it = np.floor(ft).astype(int)
+    il = np.floor(fl).astype(int)
+    ir = np.floor(fr).astype(int)
 
     it, il, ir = _assign_vertices(
-        it0, il0, ir0, gridsize, vertex_step_back, center_tiebreaker)
+        it, il, ir, gridsize, vertex_step_back, center_tiebreaker)
 
     return st, sl, sr, it, il, ir
 
