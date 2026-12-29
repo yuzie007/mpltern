@@ -48,10 +48,9 @@ def draw_arrows(ax, t, l, r, gridsize, **kwargs):
 # Below, one point is put on each midpoint.
 # The arrows indicate the hexagons in which the points are counted.
 #
-# - ``"cyclic"`` (default) selects the hexagon toward *t* on the edges between *t*
-#   and *l*, toward *l* on those between *l* and *r*, and toward *r* on those
-#   between *r* and *t*.
-# - ``"anticyclic"`` selects the opposite ones.
+# - ``"cyclic"`` (default) assigns the points from *t* to *l*, from *l* to *r*, and
+#   from *r* to *t* on the edges between them.
+# - ``"anticyclic"`` assigns them in the opposite directions.
 #
 # Both treat the three axes equivalently.
 
@@ -89,11 +88,11 @@ plt.show()
 # coordinates not divisible by 3.
 # Below, one point is put on each vertex.
 #
-# - ``"cyclic"`` (default) selects the hexagons along the nearest side of the
-#   triangle, toward *l* for the side of *t* = 0, toward *r* for that of *l* = 0,
-#   and toward *t* for that of *r* = 0.
+# - ``"cyclic"`` (default) assigns the points along the nearest side of the
+#   triangle, from *t* to *l* for the side of *r* = 0, from *l* to *r* for that of
+#   *t* = 0, and from *r* to *t* for that of *l* = 0.
 #   The direction alternates from one line of vertices to the next.
-# - ``"anticyclic"`` selects those in the opposite directions.
+# - ``"anticyclic"`` assigns them in the opposite directions.
 #
 # Both treat the three axes equivalently.
 

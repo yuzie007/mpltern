@@ -371,9 +371,8 @@ class TernaryAxes(TernaryAxesBase):
             Direction to assign points exactly on the edge shared by two
             hexagons, which are equally close to both.
 
-            - 'cyclic': Toward *t* on edges between *t* and *l*, toward *l* on
-              those between *l* and *r*, and toward *r* on those between *r*
-              and *t*.
+            - 'cyclic': From *t* to *l*, from *l* to *r*, and from *r* to *t*
+              on the edges between them.
             - 'anticyclic': The opposite directions.
 
         vertex_tiebreaker : {'cyclic', 'anticyclic'}, default: 'cyclic'
@@ -381,10 +380,10 @@ class TernaryAxes(TernaryAxesBase):
             hexagons, which are equally close to all of them. They are assigned
             along the nearest side of the triangle.
 
-            - 'cyclic': Toward *l* along the side of *t* = 0, toward *r* along
-              that of *l* = 0, and toward *t* along that of *r* = 0, for the
-              vertices closest to the side. The direction alternates from one
-              line of vertices to the next.
+            - 'cyclic': From *t* to *l* along the side of *r* = 0, from *l* to
+              *r* along that of *t* = 0, and from *r* to *t* along that of
+              *l* = 0, for the vertices closest to the side. The direction
+              alternates from one line of vertices to the next.
             - 'anticyclic': The opposite directions.
 
             See *center_tiebreaker* for points exactly on the center.

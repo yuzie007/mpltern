@@ -77,7 +77,7 @@ def test_vertices(
 @pytest.mark.parametrize("a, b", [(1, 0), (2, 1)])
 # expected: axes toward which points on the l-r, r-t, and t-l edges are assigned
 @pytest.mark.parametrize(
-    "tiebreaker, expected", [("cyclic", "lrt"), ("anticyclic", "rtl")]
+    "tiebreaker, expected", [("cyclic", "rtl"), ("anticyclic", "lrt")]
 )
 def test_edge_tiebreaker(tiebreaker: str, expected: str, a: int, b: int) -> None:
     """Test if points on edges are assigned to the correct hexagons."""
@@ -95,14 +95,14 @@ def test_edge_tiebreaker(tiebreaker: str, expected: str, a: int, b: int) -> None
 
 points_for_vertex_tiebreaker = [
     # the line of vertices closest to the side of t = 0
-    ((1, 4, 7), "cyclic", (0, 2, 2)),
-    ((1, 4, 7), "anticyclic", (0, 1, 3)),
+    ((1, 4, 7), "cyclic", (0, 1, 3)),
+    ((1, 4, 7), "anticyclic", (0, 2, 2)),
     # the next line, where the direction is reversed
-    ((2, 5, 5), "cyclic", (1, 1, 2)),
-    ((2, 5, 5), "anticyclic", (1, 2, 1)),
+    ((2, 5, 5), "cyclic", (1, 2, 1)),
+    ((2, 5, 5), "anticyclic", (1, 1, 2)),
     # equally close to the sides of t = 0 and l = 0
-    ((1, 1, 10), "cyclic", (0, 1, 3)),
-    ((1, 1, 10), "anticyclic", (1, 0, 3)),
+    ((1, 1, 10), "cyclic", (1, 0, 3)),
+    ((1, 1, 10), "anticyclic", (0, 1, 3)),
     ((2, 2, 8), "cyclic", (1, 1, 2)),
     ((2, 2, 8), "anticyclic", (1, 1, 2)),
 ]

@@ -50,13 +50,13 @@ def calc_ternary_indices(
     # If all the three axes tie, the point is on the vertex shared by three
     # hexagons, and correcting any axis gives one of them. The axis with the
     # smallest index is that for the nearest side of the triangle. For "cyclic",
-    # the axis following it is corrected, where t precedes l, l precedes r, and r
+    # the axis preceding it is corrected, where t precedes l, l precedes r, and r
     # precedes t. For "anticyclic", the order is reversed.
     #
-    # - excess == -1: The index of the following axis is increased by one.
-    #   Example for "cyclic": (1/3, 4/3, 4/3) -> (0, 1, 1) -> (0, 2, 1)
-    # - excess == +1: The index of the following axis is decreased by one.
-    #   Example for "cyclic": (2/3, 5/3, 5/3) -> (1, 2, 2) -> (1, 1, 2)
+    # - excess == -1: The index of the preceding axis is increased by one.
+    #   Example for "cyclic": (1/3, 4/3, 4/3) -> (0, 1, 1) -> (0, 1, 2)
+    # - excess == +1: The index of the preceding axis is decreased by one.
+    #   Example for "cyclic": (2/3, 5/3, 5/3) -> (1, 2, 2) -> (1, 2, 1)
     #
     # The points are thus assigned along the nearest side, and the direction
     # alternates from one line of vertices to the next. In this way, each interior
@@ -64,7 +64,7 @@ def calc_ternary_indices(
     # triangle, which gets three.
     #
     # If two axes have the smallest index, one of them is selected in the same
-    # order, i.e., the preceding one for excess == -1 and the following one for
+    # order, i.e., the following one for excess == -1 and the preceding one for
     # excess == +1.
     #
     # On the center of the triangle, all the three indices are equal, and the axis
@@ -75,41 +75,42 @@ def calc_ternary_indices(
     prev_is_min = np.roll(is_min, +1, axis=0)
     next_is_min = np.roll(is_min, -1, axis=0)
     if vertex_tiebreaker == "cyclic":
-        is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
-        is_following = np.roll(is_nearest, +1, axis=0)
-    elif vertex_tiebreaker == "anticyclic":
         is_nearest = is_min & ~np.where(excess < 0, next_is_min, prev_is_min)
-        is_following = np.roll(is_nearest, -1, axis=0)
+        is_corrected = np.roll(is_nearest, -1, axis=0)
+    elif vertex_tiebreaker == "anticyclic":
+        is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
+        is_corrected = np.roll(is_nearest, +1, axis=0)
     else:
         raise ValueError(f"Unknown vertex_tiebreaker: {vertex_tiebreaker!r}")
-    is_max = np.where(is_vertex, is_following, is_max)
+    is_max = np.where(is_vertex, is_corrected, is_max)
     is_center = is_vertex & is_min.all(axis=0)
 
     # If two axes tie, i.e., have the same largest rounding error, the point is on
     # the edge shared by two hexagons, and correcting either axis gives one of
     # them. The axis to be corrected is selected by the order of the two axes. For
-    # "cyclic", t precedes l, l precedes r, and r precedes t. For "anticyclic", the
+    # "cyclic", t precedes l, l precedes r, and r precedes t, and the points are
+    # assigned from the preceding to the following axis. For "anticyclic", the
     # order is reversed.
     #
-    # - excess == -1: The preceding axis is corrected, i.e., increased by one.
-    #   Example for "cyclic": (0.4, 0.4, 0.2) -> (0, 0, 0) -> (1, 0, 0)
-    # - excess == +1: The following axis is corrected, i.e., decreased by one.
-    #   Example for "cyclic": (0.5, 0.5, 0.0) -> (1, 1, 0) -> (1, 0, 0)
+    # - excess == -1: The following axis is corrected, i.e., increased by one.
+    #   Example for "cyclic": (0.4, 0.4, 0.2) -> (0, 0, 0) -> (0, 1, 0)
+    # - excess == +1: The preceding axis is corrected, i.e., decreased by one.
+    #   Example for "cyclic": (0.5, 0.5, 0.0) -> (1, 1, 0) -> (0, 1, 0)
     #
     # The two examples are on the same edge, and both the corrections give the same
     # hexagon. In this way, each hexagon gets one of every two opposite edges, and
     # the three axes are treated equivalently.
     #
-    # For "cyclic", an axis thus loses the tie if the previous one also has the
-    # largest error for excess == -1, or if the next one also has for excess == +1.
-    # For "anticyclic", the previous and the next ones are swapped. Without a tie,
+    # For "cyclic", an axis thus loses the tie if the next one also has the largest
+    # error for excess == -1, or if the previous one also has for excess == +1. For
+    # "anticyclic", the next and the previous ones are swapped. Without a tie,
     # the axis with the largest error never loses.
     prev_is_max = np.roll(is_max, +1, axis=0)
     next_is_max = np.roll(is_max, -1, axis=0)
     if edge_tiebreaker == "cyclic":
-        loses_tie = np.where(excess < 0, prev_is_max, next_is_max)
-    elif edge_tiebreaker == "anticyclic":
         loses_tie = np.where(excess < 0, next_is_max, prev_is_max)
+    elif edge_tiebreaker == "anticyclic":
+        loses_tie = np.where(excess < 0, prev_is_max, next_is_max)
     else:
         raise ValueError(f"Unknown edge_tiebreaker: {edge_tiebreaker!r}")
 
