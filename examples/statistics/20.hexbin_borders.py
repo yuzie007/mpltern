@@ -9,8 +9,8 @@ HexBin on hexagon borders
 
 In ``ax.hexbin``, points exactly on the borders of the hexagons are equally close
 to two hexagons (on edges) or to three hexagons (on vertices).
-Each point is still counted only once, and the options ``edge_tiebreaker``,
-``vertex_tiebreaker``, and ``center_tiebreaker`` control in which of these
+Each point is still counted only once, and the options ``edge_rule``,
+``vertex_rule``, and ``center_along`` control in which of these
 hexagons.
 
 These options matter mostly for data on a regular grid.
@@ -27,11 +27,12 @@ from mpltern.hexbin_helpers import calc_ternary_indices
 
 # This uses an internal function of mpltern only for illustration.
 def draw_arrows(ax, t, l, r, gridsize, **kwargs):
-    """Draw arrows from points to the centers of the selected hexagons."""
+    """Draw arrows from points toward the centers of the selected hexagons."""
     total = ax.ternary_sum
     extent = (0, total, 0, total, 0, total)
     indices = calc_ternary_indices(t, l, r, gridsize, extent, **kwargs)[3:]
-    dt, dl, dr = (i * total / gridsize - x for i, x in zip(indices, (t, l, r)))
+    scale = 0.6  # shortened not to overlap with the counts
+    dt, dl, dr = (scale * (i * total / gridsize - x) for i, x in zip(indices, (t, l, r)))
     ax.quiver(
         t, l, r, dt, dl, dr, color="C3",
         angles="xy", scale_units="xy", scale=1, width=0.008,
@@ -39,9 +40,24 @@ def draw_arrows(ax, t, l, r, gridsize, **kwargs):
     )
 
 
+def add_counts(ax, pc):
+    """Show the counts at the centers of the visible parts of the hexagons."""
+    vertices = pc.get_paths()[0].vertices[:-1] + pc.get_offsets()[:, None, :]
+    trans = ax.transProjection.inverted()
+    vertices = trans.transform(vertices.reshape(-1, 2)).reshape(-1, 6, 3)
+    is_visible = vertices.min(axis=2, keepdims=True) > 0
+    centers = vertices.mean(axis=1)
+    centers = 0.5 * (centers + vertices.mean(axis=1, where=is_visible))
+    for center, count in zip(centers, pc.get_array()):
+        ax.text(
+            *center, f"{count:.0f}", color="k" if count < 2 else "w",
+            ha="center", va="center_baseline", zorder=4,
+        )
+
+
 # %%
-# ``edge_tiebreaker``
-# -------------------
+# ``edge_rule``
+# -------------
 #
 # With ``ternary_sum`` equal to ``2 * gridsize``, the hexagon centers have even
 # coordinates, and the midpoints of the hexagon edges have two odd coordinates.
@@ -61,16 +77,17 @@ t, l, r = points[:, (points % 2 == 1).any(axis=0)]
 fig = plt.figure(figsize=(10.8, 4.8))
 fig.subplots_adjust(left=0.075, right=0.85, wspace=0.3)
 
-for i, edge_tiebreaker in enumerate(["cyclic", "anticyclic"]):
+for i, edge_rule in enumerate(["cyclic", "anticyclic"]):
     ax = fig.add_subplot(1, 2, i + 1, projection="ternary", ternary_sum=2 * gridsize)
     pc = ax.hexbin(
         t, l, r, gridsize=gridsize,
-        edge_tiebreaker=edge_tiebreaker,
+        edge_rule=edge_rule,
         cmap="Blues", vmin=0, vmax=3, edgecolors="k",
     )
     ax.scatter(t, l, r, s=10, color="C3", clip_on=False, zorder=3)
-    draw_arrows(ax, t, l, r, gridsize, edge_tiebreaker=edge_tiebreaker)
-    ax.set_title(f'edge_tiebreaker="{edge_tiebreaker}"', pad=42)
+    draw_arrows(ax, t, l, r, gridsize, edge_rule=edge_rule)
+    add_counts(ax, pc)
+    ax.set_title(f'edge_rule="{edge_rule}"', pad=42)
     for axis in [ax.taxis, ax.laxis, ax.raxis]:
         axis.set_major_locator(MultipleLocator(2))
 
@@ -81,8 +98,8 @@ for i, edge_tiebreaker in enumerate(["cyclic", "anticyclic"]):
 plt.show()
 
 # %%
-# ``vertex_tiebreaker``
-# ---------------------
+# ``vertex_rule``
+# ---------------
 #
 # With ``ternary_sum`` equal to ``3 * gridsize``, the hexagon vertices have integer
 # coordinates not divisible by 3.
@@ -103,16 +120,17 @@ t, l, r = points[:, (points % 3 != 0).all(axis=0)]
 fig = plt.figure(figsize=(10.8, 4.8))
 fig.subplots_adjust(left=0.075, right=0.85, wspace=0.3)
 
-for i, vertex_tiebreaker in enumerate(["cyclic", "anticyclic"]):
+for i, vertex_rule in enumerate(["cyclic", "anticyclic"]):
     ax = fig.add_subplot(1, 2, i + 1, projection="ternary", ternary_sum=3 * gridsize)
     pc = ax.hexbin(
         t, l, r, gridsize=gridsize,
-        vertex_tiebreaker=vertex_tiebreaker,
+        vertex_rule=vertex_rule,
         cmap="Blues", vmin=0, vmax=3, edgecolors="k",
     )
     ax.scatter(t, l, r, s=10, color="C3", clip_on=False, zorder=3)
-    draw_arrows(ax, t, l, r, gridsize, vertex_tiebreaker=vertex_tiebreaker)
-    ax.set_title(f'vertex_tiebreaker="{vertex_tiebreaker}"', pad=42)
+    draw_arrows(ax, t, l, r, gridsize, vertex_rule=vertex_rule)
+    add_counts(ax, pc)
+    ax.set_title(f'vertex_rule="{vertex_rule}"', pad=42)
     for axis in [ax.taxis, ax.laxis, ax.raxis]:
         axis.set_major_locator(MultipleLocator(3))
 
@@ -123,14 +141,13 @@ for i, vertex_tiebreaker in enumerate(["cyclic", "anticyclic"]):
 plt.show()
 
 # %%
-# ``center_tiebreaker``
-# ---------------------
+# ``center_along``
+# ----------------
 #
 # If ``gridsize`` is not a multiple of 3, the center is also on a vertex.
 # There, no hexagon can be selected symmetrically,
-# and ``center_tiebreaker`` specifies the axis to break the tie.
-# The hexagon on the line through the center and the corner for this axis is
-# selected.
+# and ``center_along`` specifies the axis along which the point is assigned, i.e.,
+# on the line through the center and the corner for this axis.
 # Below, only one point is put on the center.
 
 t = l = r = np.array([1])
@@ -139,17 +156,18 @@ fig = plt.figure(figsize=(10.8, 8.8))
 fig.subplots_adjust(left=0.075, right=0.925, hspace=0.75, wspace=0.25)
 
 for i, gridsize in enumerate([4, 5]):
-    for j, center_tiebreaker in enumerate(["t", "l", "r"]):
+    for j, center_along in enumerate(["t", "l", "r"]):
         k = 3 * i + j + 1
         ax = fig.add_subplot(2, 3, k, projection="ternary", ternary_sum=3)
-        ax.hexbin(
+        pc = ax.hexbin(
             t, l, r, gridsize=gridsize,
-            center_tiebreaker=center_tiebreaker,
+            center_along=center_along,
             cmap="Blues", vmin=0, vmax=3, edgecolors="k",
         )
         ax.scatter(t, l, r, s=10, color="C3", zorder=3)
-        draw_arrows(ax, t, l, r, gridsize, center_tiebreaker=center_tiebreaker)
-        ax.set_title(f'gridsize={gridsize}, "{center_tiebreaker}"', pad=42)
+        draw_arrows(ax, t, l, r, gridsize, center_along=center_along)
+        add_counts(ax, pc)
+        ax.set_title(f'gridsize={gridsize}, "{center_along}"', pad=42)
         for axis in [ax.taxis, ax.laxis, ax.raxis]:
             axis.set_major_locator(MultipleLocator(1))
 

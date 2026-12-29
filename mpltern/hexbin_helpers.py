@@ -8,9 +8,9 @@ def calc_ternary_indices(
     r,
     gridsize: int,
     extent: Sequence[float],
-    edge_tiebreaker: str = "cyclic",
-    vertex_tiebreaker: str = "cyclic",
-    center_tiebreaker: str = "t",
+    edge_rule: str = "cyclic",
+    vertex_rule: str = "cyclic",
+    center_along: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
@@ -30,9 +30,9 @@ def calc_ternary_indices(
     # Round to the nearest hexagon indices. Half-integers are always rounded up,
     # unlike `np.rint`, which rounds them to even and thus distributes points on
     # hexagon edges unevenly.
-    it0 = np.floor((ft6 + 3) / 6).astype(int)
-    il0 = np.floor((fl6 + 3) / 6).astype(int)
-    ir0 = np.floor((fr6 + 3) / 6).astype(int)
+    it = np.floor((ft6 + 3) / 6).astype(int)
+    il = np.floor((fl6 + 3) / 6).astype(int)
+    ir = np.floor((fr6 + 3) / 6).astype(int)
 
     # The indices of a hexagon must sum to `gridsize`, but the sum can differ by
     # one because the coordinates are rounded independently. This occurs in the
@@ -41,10 +41,10 @@ def calc_ternary_indices(
     # the largest rounding error is corrected to give the nearest hexagon.
     # https://www.redblobgames.com/grids/hexagons/#rounding
     # https://stackoverflow.com/a/37205672
-    excess = it0 + il0 + ir0 - gridsize  # -1, 0, or 1
+    excess = it + il + ir - gridsize  # -1, 0, or 1
 
     # axes with the largest rounding error
-    errors = np.array([abs(ft6 - 6 * it0), abs(fl6 - 6 * il0), abs(fr6 - 6 * ir0)])
+    errors = np.array([abs(ft6 - 6 * it), abs(fl6 - 6 * il), abs(fr6 - 6 * ir)])
     is_max = errors == errors.max(axis=0)
 
     # If all the three axes tie, the point is on the vertex shared by three
@@ -68,20 +68,20 @@ def calc_ternary_indices(
     # excess == +1.
     #
     # On the center of the triangle, all the three indices are equal, and the axis
-    # given by `center_tiebreaker` is corrected.
+    # given by `center_along` is corrected.
     is_vertex = is_max.all(axis=0)
-    indices0 = np.array([it0, il0, ir0])
-    is_min = indices0 == indices0.min(axis=0)
+    indices = np.array([it, il, ir])
+    is_min = indices == indices.min(axis=0)
     prev_is_min = np.roll(is_min, +1, axis=0)
     next_is_min = np.roll(is_min, -1, axis=0)
-    if vertex_tiebreaker == "cyclic":
+    if vertex_rule == "cyclic":
         is_nearest = is_min & ~np.where(excess < 0, next_is_min, prev_is_min)
         is_corrected = np.roll(is_nearest, -1, axis=0)
-    elif vertex_tiebreaker == "anticyclic":
+    elif vertex_rule == "anticyclic":
         is_nearest = is_min & ~np.where(excess < 0, prev_is_min, next_is_min)
         is_corrected = np.roll(is_nearest, +1, axis=0)
     else:
-        raise ValueError(f"Unknown vertex_tiebreaker: {vertex_tiebreaker!r}")
+        raise ValueError(f"Unknown vertex_rule: {vertex_rule!r}")
     is_max = np.where(is_vertex, is_corrected, is_max)
     is_center = is_vertex & is_min.all(axis=0)
 
@@ -107,21 +107,24 @@ def calc_ternary_indices(
     # the axis with the largest error never loses.
     prev_is_max = np.roll(is_max, +1, axis=0)
     next_is_max = np.roll(is_max, -1, axis=0)
-    if edge_tiebreaker == "cyclic":
+    if edge_rule == "cyclic":
         loses_tie = np.where(excess < 0, next_is_max, prev_is_max)
-    elif edge_tiebreaker == "anticyclic":
+    elif edge_rule == "anticyclic":
         loses_tie = np.where(excess < 0, prev_is_max, next_is_max)
     else:
-        raise ValueError(f"Unknown edge_tiebreaker: {edge_tiebreaker!r}")
+        raise ValueError(f"Unknown edge_rule: {edge_rule!r}")
+
+    if center_along not in ("t", "l", "r"):
+        raise ValueError(f"Unknown center_along: {center_along!r}")
 
     # axis to be corrected
     axis = np.argmax(is_max & ~loses_tie, axis=0)
-    axis = np.where(is_center, "tlr".index(center_tiebreaker), axis)
+    axis = np.where(is_center, "tlr".index(center_along), axis)
 
     # Correct only the selected axis. Nothing changes if excess == 0.
-    it = it0 - excess * (axis == 0)
-    il = il0 - excess * (axis == 1)
-    ir = ir0 - excess * (axis == 2)
+    it -= excess * (axis == 0)
+    il -= excess * (axis == 1)
+    ir -= excess * (axis == 2)
 
     return st, sl, sr, it, il, ir
 
