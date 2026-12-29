@@ -9,7 +9,7 @@ def calc_ternary_indices(
     gridsize: int,
     extent: Sequence[float],
     vertex_away_from: str = "corner",
-    center_tiebreaker: str = "t",
+    center_along: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
@@ -29,7 +29,7 @@ def calc_ternary_indices(
     ir = np.floor(fr).astype(int)
 
     it, il, ir = _assign_vertices(
-        it, il, ir, gridsize, vertex_away_from, center_tiebreaker)
+        it, il, ir, gridsize, vertex_away_from, center_along)
 
     return st, sl, sr, it, il, ir
 
@@ -40,7 +40,7 @@ def _assign_vertices(
     ir,
     gridsize: int,
     vertex_away_from: str,
-    center_tiebreaker: str,
+    center_along: str,
 ):
     """Assign points on grid vertices to one of the adjacent triangles.
 
@@ -63,22 +63,22 @@ def _assign_vertices(
 
     The only exception is the center, where all the three indices are equal.
     There, the point is moved along the two axes other than
-    ``center_tiebreaker`` for "corner" and along ``center_tiebreaker`` for
+    ``center_along`` for "corner" and along ``center_along`` for
     "side", i.e., into a downward and an upward triangle, respectively, which are
     the ones not selected for the surrounding vertices.
     """
-    if center_tiebreaker not in ("t", "l", "r"):
-        raise ValueError(f"Unknown center_tiebreaker: {center_tiebreaker!r}")
+    if center_along not in ("t", "l", "r"):
+        raise ValueError(f"Unknown center_along: {center_along!r}")
 
     is_vertex = it + il + ir == gridsize
     is_center = is_vertex & (it == il) & (il == ir)
 
     if vertex_away_from == "corner":
         threshold = np.maximum(np.maximum(it, il), ir)
-        center_steps = [axis != center_tiebreaker for axis in "tlr"]
+        center_steps = [axis != center_along for axis in "tlr"]
     elif vertex_away_from == "side":
         threshold = np.minimum(np.minimum(it, il), ir) + 1
-        center_steps = [axis == center_tiebreaker for axis in "tlr"]
+        center_steps = [axis == center_along for axis in "tlr"]
     else:
         raise ValueError(f"Unknown vertex_away_from: {vertex_away_from!r}")
     step_t = np.where(is_center, center_steps[0], is_vertex & (it >= threshold))

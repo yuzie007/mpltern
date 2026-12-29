@@ -12,7 +12,7 @@ from mpltern.hexbin_helpers import (
 
 # hexagons that the center is assigned to
 centers = (
-    # gridsize, center_tiebreaker, expected
+    # gridsize, center_along, expected
     (4, "t", (2, 1, 1)),
     (4, "l", (1, 2, 1)),
     (4, "r", (1, 1, 2)),
@@ -49,12 +49,12 @@ def test_edge_midpoints(gridsize: int) -> None:
     np.testing.assert_array_equal(counts, counts_ref)
 
 
-@pytest.mark.parametrize("tiebreaker", ["cyclic", "anticyclic"])
+@pytest.mark.parametrize("rule", ["cyclic", "anticyclic"])
 @pytest.mark.parametrize("gridsize, center", [(5, (1, 2, 2)), (6, (2, 2, 2))])
 def test_vertices(
     gridsize: int,
     center: tuple[int, int, int],
-    tiebreaker: str,
+    rule: str,
 ) -> None:
     """Test if points on vertices are distributed evenly to hexagons."""
     # Points with coordinates not divisible by 3 are on vertices.
@@ -63,7 +63,7 @@ def test_vertices(
 
     extent = (0, 3 * gridsize, 0, 3 * gridsize, 0, 3 * gridsize)
     _, _, _, *indices = calc_ternary_indices(
-        *points, gridsize, extent, vertex_tiebreaker=tiebreaker)
+        *points, gridsize, extent, vertex_rule=rule)
     i = ternary_to_serial(gridsize, *indices)
 
     n = (gridsize + 1) * (gridsize + 2) // 2
@@ -81,9 +81,9 @@ def test_vertices(
 @pytest.mark.parametrize("a, b", [(1, 0), (2, 1)])
 # expected: axes toward which points on the l-r, r-t, and t-l edges are assigned
 @pytest.mark.parametrize(
-    "tiebreaker, expected", [("cyclic", "rtl"), ("anticyclic", "lrt")]
+    "rule, expected", [("cyclic", "rtl"), ("anticyclic", "lrt")]
 )
-def test_edge_tiebreaker(tiebreaker: str, expected: str, a: int, b: int) -> None:
+def test_edge_rule(rule: str, expected: str, a: int, b: int) -> None:
     """Test if points on edges are assigned to the correct hexagons."""
     # points on the l-r, r-t, and t-l edges
     # The first rounding gives too large indices for (1, 0) and too small ones for
@@ -91,13 +91,13 @@ def test_edge_tiebreaker(tiebreaker: str, expected: str, a: int, b: int) -> None
     points = np.array([(b, a, a), (a, b, a), (a, a, b)]).T
     n = 2 * a + b
     _, _, _, *indices = calc_ternary_indices(
-        *points, 1, (0, n, 0, n, 0, n), edge_tiebreaker=tiebreaker)
+        *points, 1, (0, n, 0, n, 0, n), edge_rule=rule)
     selected = "".join("tlr"[i] for i in np.argmax(indices, axis=0))
     np.testing.assert_array_equal(np.sum(indices, axis=0), 1)
     assert selected == expected
 
 
-points_for_vertex_tiebreaker = [
+points_for_vertex_rule = [
     # the line of vertices closest to the side of t = 0
     ((1, 4, 7), "cyclic", (0, 1, 3)),
     ((1, 4, 7), "anticyclic", (0, 2, 2)),
@@ -113,11 +113,11 @@ points_for_vertex_tiebreaker = [
 
 
 # points on vertices for gridsize == 4, where hexagon centers are multiples of 3
-@pytest.mark.parametrize("point, tiebreaker, expected", points_for_vertex_tiebreaker)
+@pytest.mark.parametrize("point, rule, expected", points_for_vertex_rule)
 @pytest.mark.parametrize("shift", [0, 1, 2])
-def test_vertex_tiebreaker(
+def test_vertex_rule(
     point: tuple[int, int, int],
-    tiebreaker: str,
+    rule: str,
     expected: tuple[int, int, int],
     shift: int,
 ) -> None:
@@ -125,25 +125,25 @@ def test_vertex_tiebreaker(
     # The three axes should be equivalent.
     _, _, _, *indices = calc_ternary_indices(
         *np.roll(point, shift), 4, (0, 12, 0, 12, 0, 12),
-        vertex_tiebreaker=tiebreaker)
+        vertex_rule=rule)
     np.testing.assert_array_equal(np.ravel(indices), np.roll(expected, shift))
 
 
-@pytest.mark.parametrize("gridsize, tiebreaker, expected", centers)
-def test_center_tiebreaker(
+@pytest.mark.parametrize("gridsize, axis, expected", centers)
+def test_center_along(
     gridsize: int,
-    tiebreaker: str,
+    axis: str,
     expected: tuple[int, int, int],
 ) -> None:
     """Test if the point on the center is assigned to the correct hexagon."""
     _, _, _, *indices = calc_ternary_indices(
         *np.ones((3, 1)), gridsize, (0, 3, 0, 3, 0, 3),
-        center_tiebreaker=tiebreaker)
+        center_along=axis)
     np.testing.assert_array_equal(np.ravel(indices), expected)
 
 
 @pytest.mark.parametrize(
-    "option", ["edge_tiebreaker", "vertex_tiebreaker", "center_tiebreaker"]
+    "option", ["edge_rule", "vertex_rule", "center_along"]
 )
 def test_unknown_option(option: str) -> None:
     """Test if unknown values of the options raise an error."""

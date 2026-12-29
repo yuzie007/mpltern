@@ -10,7 +10,7 @@ TriBin on vertices
 In ``ax.tribin``, points exactly on the vertices of the triangular grid are
 shared by up to six triangles.
 Each point is still counted only once, and the options ``vertex_away_from``
-and ``center_tiebreaker`` control in which of the adjacent triangles.
+and ``center_along`` control in which of the adjacent triangles.
 
 These options matter mostly for data on a regular grid.
 For continuously distributed data, points are rarely exactly on the vertices.
@@ -93,12 +93,13 @@ for i, vertex_away_from in enumerate(["corner", "side"]):
 plt.show()
 
 # %%
-# ``center_tiebreaker``
-# ---------------------
+# ``center_along``
+# ----------------
 #
 # If ``gridsize`` is a multiple of 3, the center is also on a vertex.
 # There, no triangle can be selected symmetrically,
-# and ``center_tiebreaker`` specifies the axis to break the tie.
+# and ``center_along`` specifies the axis along which the point is assigned, i.e.,
+# on the line through the center and the corner for this axis.
 # Below, only one point is put on the center.
 
 gridsize = 3
@@ -108,23 +109,23 @@ fig = plt.figure(figsize=(10.8, 8.8))
 fig.subplots_adjust(left=0.075, right=0.925, hspace=0.75, wspace=0.25)
 
 for i, vertex_away_from in enumerate(["corner", "side"]):
-    for j, center_tiebreaker in enumerate(["t", "l", "r"]):
+    for j, center_along in enumerate(["t", "l", "r"]):
         k = 3 * i + j + 1
         ax = fig.add_subplot(2, 3, k, projection="ternary", ternary_sum=gridsize)
         pc = ax.tribin(
             t, l, r, gridsize=gridsize,
             vertex_away_from=vertex_away_from,
-            center_tiebreaker=center_tiebreaker,
+            center_along=center_along,
             cmap="Blues", vmin=0, vmax=3, edgecolors="k",
         )
         ax.scatter(t, l, r, color="C3", zorder=3)
         draw_arrows(
             ax, t, l, r, gridsize,
             vertex_away_from=vertex_away_from,
-            center_tiebreaker=center_tiebreaker,
+            center_along=center_along,
         )
         add_counts(ax, pc)
-        ax.set_title(f'"{vertex_away_from}", "{center_tiebreaker}"', pad=42)
+        ax.set_title(f'"{vertex_away_from}", "{center_along}"', pad=42)
         for axis in [ax.taxis, ax.laxis, ax.raxis]:
             axis.set_major_locator(MultipleLocator(1))
 

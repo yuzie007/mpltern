@@ -50,16 +50,16 @@ def test_vertex_away_from(i, away_from):
     np.testing.assert_array_equal(indices, expected)
 
 
-@pytest.mark.parametrize("away_from, tiebreaker, expected", centers)
-def test_center_tiebreaker(away_from, tiebreaker, expected):
+@pytest.mark.parametrize("away_from, axis, expected", centers)
+def test_center_along(away_from, axis, expected):
     """Test if the point on the center is assigned to the correct triangle."""
     _, _, _, *indices = calc_ternary_indices(
         *np.ones((3, 1)), 3, (0, 3, 0, 3, 0, 3),
-        vertex_away_from=away_from, center_tiebreaker=tiebreaker)
+        vertex_away_from=away_from, center_along=axis)
     np.testing.assert_array_equal(np.ravel(indices), expected)
 
 
-@pytest.mark.parametrize("option", ["vertex_away_from", "center_tiebreaker"])
+@pytest.mark.parametrize("option", ["vertex_away_from", "center_along"])
 def test_unknown_option(option):
     """Test if unknown values of the options raise an error."""
     with pytest.raises(ValueError, match=f"Unknown {option}"):
