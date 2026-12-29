@@ -47,10 +47,10 @@ What's new
 .. |ax.axline| replace:: ``ax.axline``
 .. _ax.axline: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.axline.html
 
-.. |matplotlib330| replace:: ``matplotlib>=3.3.0``
-.. _matplotlib330: https://matplotlib.org/stable/users/prev_whats_new/whats_new_3.3.0.html#new-axes-axline-method
+.. |matplotlib3.3.0| replace:: ``matplotlib>=3.3.0``
+.. _matplotlib3.3.0: https://matplotlib.org/stable/users/prev_whats_new/whats_new_3.3.0.html#new-axes-axline-method
 
-|ax.axline|_ is now available together with |matplotlib330|_.
+|ax.axline|_ is now available together with |matplotlib3.3.0|_.
 See :doc:`gallery <../gallery/introductory/axline>`.
 
 ``tight_layout`` and ``constrained_layout``
