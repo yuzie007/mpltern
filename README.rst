@@ -80,6 +80,10 @@ based on `Matplotlib`_ specifically designed for
           :target: https://mpltern.readthedocs.io/en/latest/gallery/introductory/03.pseudocolor.html
    * - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_10.with_scatter_001.svg
           :target: https://mpltern.readthedocs.io/en/latest/gallery/statistics/10.with_scatter.html
+     - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_11.with_counts_001.svg
+          :target: https://mpltern.readthedocs.io/en/latest/gallery/statistics/11.with_counts.html
+   * - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_00.axis_label_position_001.svg
+          :target: https://mpltern.readthedocs.io/en/latest/gallery/axis_and_tick/00.axis_label_position.html
      - .. image:: https://mpltern.readthedocs.io/en/latest/_images/sphx_glr_10.tick_position_001.svg
           :target: https://mpltern.readthedocs.io/en/latest/gallery/axis_and_tick/10.tick_position.html
 
