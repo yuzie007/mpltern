@@ -240,6 +240,12 @@ def setup(app):
 # Path to favicon
 html_favicon = '_static/favicon.ico'
 
+# autodoc config
+
+# Show both class-level docstring and __init__ docstring in class
+# documentation
+autoclass_content = 'both'
+
 # numpydoc config
 
 numpydoc_show_class_members = False

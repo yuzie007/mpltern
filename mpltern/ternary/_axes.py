@@ -153,6 +153,39 @@ class TernaryAxes(TernaryAxesBase):
         return l
 
     def axline(self, xy1, xy2=None, *, slope=None, **kwargs):
+        """
+        Add an infinitely long straight line.
+
+        The line can be defined either by two points *xy1* and *xy2*, or
+        by one point *xy1* and a *slope*.
+
+        Parameters
+        ----------
+        xy1, xy2 : (float, float, float)
+            Points for the line to pass through in the order of *t*, *l*, *r*.
+            Either *xy2* or *slope* has to be given.
+
+        slope : (float, float, float), optional
+            The direction of the line, i.e., the changes of *t*, *l*, *r* along
+            the line. They should sum to zero.
+            Either *xy2* or *slope* has to be given.
+
+        Returns
+        -------
+        `~matplotlib.lines.AxLine`
+
+        Other Parameters
+        ----------------
+        **kwargs
+            Valid keyword arguments are `.Line2D` properties.
+            If *transform* is for two-dimensional coordinates, e.g.,
+            ``ax.transAxes``, *xy1*, *xy2*, and *slope* are given in the same
+            way as for `matplotlib.axes.Axes.axline`.
+
+        See Also
+        --------
+        axtline : Add a equi-t line across the axes.
+        """
         k = 'transform'
         if k in kwargs and kwargs[k].input_dims == 2:
             return super().axline(xy1, xy2, slope=slope, **kwargs)

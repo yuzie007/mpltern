@@ -53,7 +53,7 @@ class TernaryAxesBase(Axes):
 
     def __init__(self, *args, ternary_sum: float = 1.0, corners=None,
                  rotation: float = None, **kwargs):
-        """Build an TernaryAxes in a figure.
+        """Build a TernaryAxes in a figure.
 
         Parameters
         ----------

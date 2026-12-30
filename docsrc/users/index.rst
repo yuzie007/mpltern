@@ -9,5 +9,5 @@ Tips
    ../conventions.rst
    ../normalization.rst
    ../bin_borders.rst
-   ../api.rst
+   ../api/index.rst
    ../alternatives.rst
