@@ -146,28 +146,30 @@ def ternary_to_serial(gridsize: int, it: int, il: int, ir: int) -> int:
     Returns
     -------
     i : int
-        Serial index of hexagons from ``0`` to ``(g + 1) * (g + 2) // 2 - 1``.
+        Serial index of hexagons from ``0`` to
+        ``(gridsize + 1) * (gridsize + 2) // 2 - 1``.
         If (``it``, ``il``, ``ir``) is out of the triangle with the grid size,
         ``i == -1``.
 
     Examples
     --------
     The following gives the correspondence between the ternary and the serial
-    indices when ``g == 3``.
-    +------------------+-------+
-    | ``(it, il, ir)`` | ``i`` |
-    +==================+=======+
-    | ``(3, 0, 0)``    | ``0`` |
-    | ``(2, 1, 0)``    | ``1`` |
-    | ``(2, 0, 1)``    | ``2`` |
-    | ``(1, 2, 0)``    | ``3`` |
-    | ``(1, 1, 1)``    | ``4`` |
-    | ``(1, 0, 2)``    | ``5`` |
-    | ``(0, 3, 0)``    | ``6`` |
-    | ``(0, 2, 1)``    | ``7`` |
-    | ``(0, 1, 2)``    | ``8`` |
-    | ``(0, 0, 3)``    | ``9`` |
-    +------------------+-------+
+    indices when ``gridsize == 3``.
+
+    ================  =====
+    ``(it, il, ir)``  ``i``
+    ================  =====
+    ``(3, 0, 0)``     ``0``
+    ``(2, 1, 0)``     ``1``
+    ``(2, 0, 1)``     ``2``
+    ``(1, 2, 0)``     ``3``
+    ``(1, 1, 1)``     ``4``
+    ``(1, 0, 2)``     ``5``
+    ``(0, 3, 0)``     ``6``
+    ``(0, 2, 1)``     ``7``
+    ``(0, 1, 2)``     ``8``
+    ``(0, 0, 3)``     ``9``
+    ================  =====
     """
     tmpt = (0 <= it) & (it <= gridsize)
     tmpl = (0 <= il) & (il <= gridsize)
@@ -180,19 +182,23 @@ def ternary_to_serial(gridsize: int, it: int, il: int, ir: int) -> int:
 def serial_to_ternary(gridsize: int, i: int) -> Sequence[int]:
     """Convert serial index of hexagons to ternary indices.
 
+    This is the inverse of `ternary_to_serial`. See there for the numbering.
+    The row of the hexagon is obtained from the triangular root of the serial index.
+
+    https://en.wikipedia.org/wiki/Triangular_number#Triangular_roots_and_tests_for_triangular_numbers
+
     Parameters
     ----------
     gridsize : int
         Grid size.
     i : int
-        Serial index of hexagons from ``0`` to ``(g + 1) * (g + 2) // 2 - 1``.
+        Serial index of hexagons from ``0`` to
+        ``(gridsize + 1) * (gridsize + 2) // 2 - 1``.
 
     Returns
     -------
     (it, il, ir) : Tuple[int]
         Ternary indices of hexagons.
-
-        https://en.wikipedia.org/wiki/Triangular_number#Triangular_roots_and_tests_for_triangular_numbers
     """
     it = gridsize - (np.floor(np.sqrt(8 * i + 1)).astype(int) - 1) // 2
     ir = i - (gridsize - it) * (gridsize - it + 1) // 2
