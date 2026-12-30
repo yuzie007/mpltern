@@ -1,3 +1,5 @@
+.. currentmodule:: matplotlib.axes
+
 ###################
 Implemented Methods
 ###################
@@ -6,21 +8,21 @@ The following methods are available, instead of by giving ``x`` and ``y`` as
 the first two arguments, by giving ``t``, ``l``, ``r`` as the first three
 arguments:
 
-- ``ax.text``
-- ``ax.plot``
-- ``ax.scatter``
-- ``ax.fill``
-- ``ax.tricontour``
-- ``ax.tricontourf``
-- ``ax.tripcolor``
-- ``ax.triplot``
+- `TernaryAxes.text <Axes.text>`
+- `TernaryAxes.plot <Axes.plot>`
+- `TernaryAxes.scatter <Axes.scatter>`
+- `TernaryAxes.fill <Axes.fill>`
+- `TernaryAxes.tricontour <Axes.tricontour>`
+- `TernaryAxes.tricontourf <Axes.tricontourf>`
+- `TernaryAxes.tripcolor <Axes.tripcolor>`
+- `TernaryAxes.triplot <Axes.triplot>`
 
 Similarly, the following methods are available by giving,
 ``t``, ``l``, ``r``, ``dt``, ``dl``, ``dr`` as the first six arguments
 instead of ``x``, ``y``, ``dx``, ``dy``:
 
-- ``ax.arrow``
-- ``ax.quiver``
+- `TernaryAxes.arrow <Axes.arrow>`
+- `TernaryAxes.quiver <Axes.quiver>`
 
 .. Note::
 
@@ -30,37 +32,61 @@ instead of ``x``, ``y``, ``dx``, ``dy``:
     of Matplotlib ``Axes``.
 
 The following methods are for binned plots.
-The first three arguments are for ``t``, ``l``, and ``r``, and `gridsize` must
+The first three arguments are for ``t``, ``l``, and ``r``, and ``gridsize`` must
 be one integer value.
 
-- ``ax.hexbin``
-- ``ax.tribin``
+- `.TernaryAxes.hexbin`
+- `.TernaryAxes.tribin`
 
 .. Matplotlib
 
 Furthermore, the following methods and attributes are implemented,
 which should work as expected from the correspondences of Matplotlib:
 
-- Similarly to ``ax.get_xlabel`` and ``ax.get_ylabel``:
-    - ``ax.get_tlabel``
-    - ``ax.get_llabel``
-    - ``ax.get_rlabel``
-- Similarly to ``ax.set_xlabel`` and ``ax.set_ylabel``:
-    - ``ax.set_tlabel``
-    - ``ax.set_llabel``
-    - ``ax.set_rlabel``
-- Similarly to ``ax.axhline`` and ``ax.axvline``:
-    - ``ax.axtline``
-    - ``ax.axlline``
-    - ``ax.axrline``
-- Similarly to ``ax.axhspan`` and ``ax.axvshan``:
-    - ``ax.axtspan``
-    - ``ax.axlspan``
-    - ``ax.axrspan``
-- Similarly to ``ax.xaxis`` and ``ax.yaxis``:
-    - ``ax.taxis``
-    - ``ax.laxis``
-    - ``ax.raxis``
+- Similarly to `Axes.get_xlabel` and `Axes.get_ylabel`:
+    - `.TernaryAxes.get_tlabel`
+    - `.TernaryAxes.get_llabel`
+    - `.TernaryAxes.get_rlabel`
+- Similarly to `Axes.set_xlabel` and `Axes.set_ylabel`:
+    - `.TernaryAxes.set_tlabel`
+    - `.TernaryAxes.set_llabel`
+    - `.TernaryAxes.set_rlabel`
+- Similarly to `Axes.axhline` and `Axes.axvline`:
+    - `.TernaryAxes.axtline`
+    - `.TernaryAxes.axlline`
+    - `.TernaryAxes.axrline`
+- Similarly to `Axes.axhspan` and `Axes.axvspan`:
+    - `.TernaryAxes.axtspan`
+    - `.TernaryAxes.axlspan`
+    - `.TernaryAxes.axrspan`
+- Similarly to `Axes.get_xlim` and `Axes.get_ylim`:
+    - `.TernaryAxes.get_tlim`
+    - `.TernaryAxes.get_llim`
+    - `.TernaryAxes.get_rlim`
+- Similarly to `Axes.set_xlim` and `Axes.set_ylim`:
+    - `.TernaryAxes.set_tlim`
+    - `.TernaryAxes.set_llim`
+    - `.TernaryAxes.set_rlim`
+- Similarly to `Axes.get_xaxis_transform` and `Axes.get_yaxis_transform`:
+    - `.TernaryAxes.get_taxis_transform`
+    - `.TernaryAxes.get_laxis_transform`
+    - `.TernaryAxes.get_raxis_transform`
+- Similarly to `Axes.xaxis` and `Axes.yaxis`:
+    - `.TernaryAxes.taxis`
+    - `.TernaryAxes.laxis`
+    - `.TernaryAxes.raxis`
+
+The following methods set the limits of all the three axes at once:
+
+- `.TernaryAxes.set_ternary_lim`
+- `.TernaryAxes.set_ternary_min`
+- `.TernaryAxes.set_ternary_max`
+
+The following methods accept ``"t"``, ``"l"``, ``"r"``, and ``"both"`` for ``axis``,
+where ``"both"`` is for all the three axes:
+
+- `.TernaryAxes.grid`
+- `.TernaryAxes.tick_params`
 
 .. Note::
 
