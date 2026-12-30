@@ -11,7 +11,7 @@ The normalization constant of ternary plots can be modified using
 
 .. note::
     The ternary data are automatically normalized with a few exceptions.
-    See details in :doc:`../../conventions`.
+    See details in :doc:`../../normalization`.
 """
 import matplotlib.pyplot as plt
 from mpltern.datasets import get_spiral
