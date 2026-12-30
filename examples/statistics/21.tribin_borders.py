@@ -200,6 +200,8 @@ plt.show()
 # There, no triangle can be selected symmetrically,
 # and ``center_direction`` specifies the direction in which the point is assigned,
 # irrespective of ``vertex_rule``.
+#
+# With ``ternary_sum`` equal to ``3 * gridsize``, the center has integer coordinates.
 # Below, only one point is put on the center.
 #
 # - ``"tcorner"`` (default), ``"lcorner"``, and ``"rcorner"`` assign the point toward
@@ -209,25 +211,30 @@ plt.show()
 #   an upward triangle.
 
 gridsize = 3
-t = l = r = np.array([1])
+t = l = r = np.array([gridsize])
 
 fig = plt.figure(figsize=(10.8, 7.2))
 subfigs = fig.subfigures(2, 3)
 
-directions = ["tcorner", "lcorner", "rcorner", "tside", "lside", "rside"]
-for subfig, center_direction in zip(subfigs.flat, directions):
-    subfig.subplots_adjust(left=0.1125, right=0.8875)
-    ax = subfig.add_subplot(projection="ternary", ternary_sum=gridsize)
-    pc = ax.tribin(
-        t, l, r, gridsize=gridsize,
-        center_direction=center_direction,
-        cmap="Blues", vmin=0, vmax=3, edgecolors="k",
-    )
-    ax.scatter(t, l, r, color="C3", zorder=3)
-    draw_arrows(ax, t, l, r, gridsize, center_direction=center_direction)
-    add_counts(ax, pc)
-    ax.set_title(f'center_direction="{center_direction}"')
-    for axis in [ax.taxis, ax.laxis, ax.raxis]:
-        axis.set_major_locator(MultipleLocator(1))
+directions = [
+    ["tcorner", "lcorner", "rcorner"],
+    ["tside", "lside", "rside"],
+]
+
+for i, row in enumerate(directions):
+    for j, center_direction in enumerate(row):
+        subfigs[i, j].subplots_adjust(left=0.1125, right=0.8875)
+        ax = subfigs[i, j].add_subplot(projection="ternary", ternary_sum=3 * gridsize)
+        pc = ax.tribin(
+            t, l, r, gridsize=gridsize,
+            center_direction=center_direction,
+            cmap="Blues", vmin=0, vmax=3, edgecolors="k",
+        )
+        ax.scatter(t, l, r, color="C3", zorder=3)
+        draw_arrows(ax, t, l, r, gridsize, center_direction=center_direction)
+        add_counts(ax, pc)
+        ax.set_title(f'gridsize={gridsize}, "{center_direction}"')
+        for axis in [ax.taxis, ax.laxis, ax.raxis]:
+            axis.set_major_locator(MultipleLocator(3))
 
 plt.show()
