@@ -161,3 +161,16 @@ def test_all_bins_removed():
     pc = ax.hexbin([0.2], [0.3], [0.5], gridsize=10, mincnt=2)
     fig.canvas.draw()
     assert len(pc.get_array()) == 0
+
+
+def test_data():
+    """Test if the `data` option works correctly."""
+    np.random.seed(19680801)
+    t, l, r = np.random.dirichlet(alpha=(2.0, 4.0, 8.0), size=200).T
+    c = np.arange(200.0)
+    data = {"top": t, "left": l, "right": r, "weight": c}
+
+    ax = plt.figure().add_subplot(projection="ternary")
+    pc_ref = ax.hexbin(t, l, r, c, gridsize=10)
+    pc = ax.hexbin("top", "left", "right", "weight", gridsize=10, data=data)
+    np.testing.assert_array_equal(pc.get_array(), pc_ref.get_array())

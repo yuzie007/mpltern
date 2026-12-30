@@ -6,7 +6,7 @@ import matplotlib.colors as mcolors
 import matplotlib.lines as mlines
 import matplotlib.patches as mpatches
 import matplotlib.transforms as mtransforms
-from matplotlib import _api
+from matplotlib import _api, _preprocess_data
 from mpltern._ternary_parsers import (
     parse_ternary_single,
     parse_ternary_multiple,
@@ -328,6 +328,7 @@ class TernaryAxes(TernaryAxesBase):
     plot = parse_ternary_multiple(TernaryAxesBase.plot)
     scatter = parse_ternary_multiple(TernaryAxesBase.scatter)
 
+    @_preprocess_data(replace_names=["t", "l", "r", "C"])
     def hexbin(self, t, l, r, C=None, gridsize=100, bins=None,
                xscale='linear', yscale='linear', extent=None,
                cmap=None, norm=None, vmin=None, vmax=None,
@@ -611,6 +612,7 @@ class TernaryAxes(TernaryAxesBase):
         self.add_collection(collection, autolim=False)
         return collection
 
+    @_preprocess_data(replace_names=["t", "l", "r", "C"])
     def tribin(self, t, l, r, C=None, gridsize=100, bins=None,
                xscale='linear', yscale='linear', extent=None,
                cmap=None, norm=None, vmin=None, vmax=None,

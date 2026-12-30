@@ -65,6 +65,14 @@ which raised ``ValueError`` for, e.g., ``np.max``.
 To display them, e.g., as zeros for ``np.sum``, specify ``mincnt=0``
 (https://github.com/yuzie007/mpltern/pull/22).
 
+``data`` in ``hexbin`` and ``tribin``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``ax.hexbin`` and ``ax.tribin`` now accept ``data``, e.g.,
+``ax.hexbin("t", "l", "r", data=data)``, like ``ax.plot`` and ``ax.scatter``.
+Previously, this was documented but raised an error
+(https://github.com/yuzie007/mpltern/pull/28).
+
 ``get_integer_triangular_grid``
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
