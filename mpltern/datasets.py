@@ -25,6 +25,20 @@ def get_spiral(constant=1.0):
 
 
 def get_scatter_points(n=201, seed=19680801):
+    """Random points in ternary coordinates
+
+    Parameters
+    ----------
+    n : int, optional
+        Number of points, by default 201
+    seed : int, optional
+        Seed of the random numbers, by default 19680801
+
+    Returns
+    -------
+    (t, l, r) : tuple[np.ndarray]
+        Ternary coordinates, which sum to one at each point.
+    """
     np.random.seed(seed)
     tn0 = np.random.rand(n)
     tn1 = np.random.rand(n)

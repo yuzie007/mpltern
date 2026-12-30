@@ -12,6 +12,27 @@ def calc_ternary_indices(
     vertex_rule: str = "toward_center",
     center_direction: str = "tcorner",
 ):
+    """Calculate ternary indices of triangles to which points are assigned.
+
+    Parameters
+    ----------
+    t, l, r : np.ndarray
+        Ternary coordinates of points.
+    gridsize : int
+        Number of triangles along each side of the whole triangle.
+    extent : Sequence[float]
+        Limits of the ternary axes, ``(tmin, tmax, lmin, lmax, rmin, rmax)``.
+    edge_rule, vertex_rule, center_direction : str
+        Rules for points exactly on edges, vertices, and the center, respectively.
+        See `mpltern.ternary.TernaryAxes.tribin` for details.
+
+    Returns
+    -------
+    st, sl, sr : float
+        Grid spacings along the ternary axes.
+    it, il, ir : np.ndarray
+        Ternary indices of triangles.
+    """
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
     # side lengths along ternary axes

@@ -3,5 +3,5 @@ colorspacious
 ipython
 numpydoc>=1.0
 pydata-sphinx-theme
-sphinx-gallery
+sphinx-gallery>=0.16.0
 sphinx-copybutton

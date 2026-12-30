@@ -37,6 +37,7 @@ sourceyear = datetime.utcfromtimestamp(
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     'sphinx.ext.autodoc',
+    'sphinx.ext.intersphinx',
     'IPython.sphinxext.ipython_console_highlighting',
     'numpydoc',  # Needs to be loaded *after* autodoc.
     'sphinx_gallery.gen_gallery',
@@ -78,27 +79,14 @@ os.environ.pop("DISPLAY", None)
 
 intersphinx_mapping = {
     'matplotlib': ('https://matplotlib.org/stable/', None),
+    'numpy': ('https://numpy.org/doc/stable/', None),
 }
 
 
 # Sphinx gallery configuration
 
-from sphinx_gallery.scrapers import matplotlib_scraper
-
-
-class matplotlib_svg_scraper(object):
-    # To make the figures in the SVG format
-    # https://sphinx-gallery.github.io/advanced.html#id9
-
-    def __repr__(self):
-        return self.__class__.__name__
-
-    def __call__(self, *args, **kwargs):
-        return matplotlib_scraper(*args, format='svg', **kwargs)
-
-
-from sphinx_gallery.sorting import ExplicitOrder
-from sphinx_gallery.sorting import FileNameSortKey
+# The scraper and the sorting orders are given as strings, i.e., the names of the
+# objects in the sphinxext folder, because Sphinx cannot cache them otherwise.
 
 gallery_dirs = ['gallery']
 
@@ -108,20 +96,11 @@ sphinx_gallery_conf = {
     'examples_dirs': example_dirs,
     'filename_pattern': '^((?!sgskip).)*$',
     'gallery_dirs': gallery_dirs,
-    # The following is commented out because SVG does not work nicely yet
-    # for `ax.pcolormesh(shading='gouraud')
-    'image_scrapers': (matplotlib_svg_scraper(),),
-    'subsection_order': ExplicitOrder(['../examples/introductory',
-                                       '../examples/intermediate',
-                                       '../examples/statistics',
-                                       '../examples/axis_and_tick',
-                                       '../examples/limits',
-                                       '../examples/transforms',
-                                       '../examples/triangle',
-                                       '../examples/miscellaneous']),
+    'image_scrapers': ('sphinxext.util.matplotlib_svg_scraper',),
+    'subsection_order': 'sphinxext.gallery_order.sectionorder',
     'min_reported_time': 1,
     'plot_gallery': 'True',  # sphinx-gallery/913
-    'within_subsection_order': FileNameSortKey,
+    'within_subsection_order': 'sphinxext.gallery_order.subsectionorder',
     'capture_repr': (),
 }
 
@@ -239,6 +218,12 @@ def setup(app):
 
 # Path to favicon
 html_favicon = '_static/favicon.ico'
+
+# autodoc config
+
+# Show both class-level docstring and __init__ docstring in class
+# documentation
+autoclass_content = 'both'
 
 # numpydoc config
 
