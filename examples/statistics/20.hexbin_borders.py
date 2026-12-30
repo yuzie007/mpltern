@@ -10,7 +10,7 @@ HexBin on hexagon borders
 In ``ax.hexbin``, points exactly on the borders of the hexagons are equally close
 to two hexagons (on edges) or to three hexagons (on vertices).
 Each point is still counted only once, and the options ``edge_rule``,
-``vertex_rule``, and ``center_along`` control in which of these
+``vertex_rule``, and ``center_direction`` control in which of these
 hexagons.
 
 These options matter mostly for data on a regular grid.
@@ -143,34 +143,37 @@ for subfig, vertex_rule in zip(subfigs.flat, ["cyclic", "anticyclic"]):
 plt.show()
 
 # %%
-# ``center_along``
-# ----------------
+# ``center_direction``
+# --------------------
 #
 # If ``gridsize`` is not a multiple of 3, the center is also on a vertex.
 # There, no hexagon can be selected symmetrically,
-# and ``center_along`` specifies the axis along which the point is assigned, i.e.,
+# and ``center_direction`` specifies the axis along which the point is assigned, i.e.,
 # on the line through the center and the corner for this axis.
+#
+# With ``ternary_sum`` equal to ``3 * gridsize``, the center has integer coordinates.
 # Below, only one point is put on the center.
-
-t = l = r = np.array([1])
 
 fig = plt.figure(figsize=(10.8, 7.2))
 subfigs = fig.subfigures(2, 3)
 
+directions = ["t", "l", "r"]
+
 for i, gridsize in enumerate([4, 5]):
-    for j, center_along in enumerate(["t", "l", "r"]):
+    t = l = r = np.array([gridsize])
+    for j, center_direction in enumerate(directions):
         subfigs[i, j].subplots_adjust(left=0.1125, right=0.8875)
-        ax = subfigs[i, j].add_subplot(projection="ternary", ternary_sum=3)
+        ax = subfigs[i, j].add_subplot(projection="ternary", ternary_sum=3 * gridsize)
         pc = ax.hexbin(
             t, l, r, gridsize=gridsize,
-            center_along=center_along,
+            center_direction=center_direction,
             cmap="Blues", vmin=0, vmax=3, edgecolors="k",
         )
-        ax.scatter(t, l, r, s=10, color="C3", zorder=3)
-        draw_arrows(ax, t, l, r, gridsize, center_along=center_along)
+        ax.scatter(t, l, r, color="C3", zorder=3)
+        draw_arrows(ax, t, l, r, gridsize, center_direction=center_direction)
         add_counts(ax, pc)
-        ax.set_title(f'gridsize={gridsize}, "{center_along}"')
+        ax.set_title(f'gridsize={gridsize}, "{center_direction}"')
         for axis in [ax.taxis, ax.laxis, ax.raxis]:
-            axis.set_major_locator(MultipleLocator(1))
+            axis.set_major_locator(MultipleLocator(3))
 
 plt.show()

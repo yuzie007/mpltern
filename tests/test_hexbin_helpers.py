@@ -10,9 +10,34 @@ from mpltern.hexbin_helpers import (
     ternary_to_serial,
 )
 
+edge_rules = ("cyclic", "anticyclic")
+
+vertex_rules = ("cyclic", "anticyclic")
+
+# In the tables below, the points are given by integers, and `extent` is from 0 to the
+# sum of the coordinates, so that the grid spacing is also an integer.
+
+# points on edges and the hexagons that they are assigned to for each of `edge_rules`
+# The first rounding gives too large indices for the former and too small ones for the
+# latter.
+edges = (
+    # gridsize, point, expected
+    (1, (0, 1, 1), ((0, 0, 1), (0, 1, 0))),
+    (1, (1, 2, 2), ((0, 0, 1), (0, 1, 0))),
+)
+
+# vertices and the hexagons that they are assigned to for each of `vertex_rules`
+vertices = (
+    # gridsize, point, expected
+    (4, (1, 4, 7), ((0, 1, 3), (0, 2, 2))),  # line closest to the side of t = 0
+    (4, (2, 5, 5), ((1, 2, 1), (1, 1, 2))),  # next line with reversed direction
+    (4, (1, 1, 10), ((1, 0, 3), (0, 1, 3))),  # equally close to two sides
+    (4, (2, 2, 8), ((1, 1, 2), (1, 1, 2))),
+)
+
 # hexagons that the center is assigned to
 centers = (
-    # gridsize, center_along, expected
+    # gridsize, center_direction, expected
     (4, "t", (2, 1, 1)),
     (4, "l", (1, 2, 1)),
     (4, "r", (1, 1, 2)),
@@ -26,14 +51,69 @@ centers = (
 )
 
 
+# The rules are symmetric only with respect to the cyclic permutations of the three
+# axes. The others exchange "cyclic" and "anticyclic".
+cyclic_permutations = [(0, 1, 2), (1, 2, 0), (2, 0, 1)]
+
+
+@pytest.mark.parametrize("axes", cyclic_permutations)
+@pytest.mark.parametrize("edge_rule", edge_rules)
+@pytest.mark.parametrize("gridsize, point, expected", edges)
+def test_edge_rule(
+    gridsize: int,
+    point: tuple[int, int, int],
+    expected: tuple[tuple[int, int, int], ...],
+    edge_rule: str,
+    axes: tuple[int, int, int],
+) -> None:
+    """Test if points on edges are assigned to the correct hexagons."""
+    point = np.array(point)[list(axes)]
+    expected = np.array(expected[edge_rules.index(edge_rule)])[list(axes)]
+    _, _, _, *indices = calc_ternary_indices(
+        *point[:, None], gridsize, (0, sum(point)) * 3, edge_rule=edge_rule)
+    np.testing.assert_array_equal(np.ravel(indices), expected)
+
+
+@pytest.mark.parametrize("axes", cyclic_permutations)
+@pytest.mark.parametrize("vertex_rule", vertex_rules)
+@pytest.mark.parametrize("gridsize, point, expected", vertices)
+def test_vertex_rule(
+    gridsize: int,
+    point: tuple[int, int, int],
+    expected: tuple[tuple[int, int, int], ...],
+    vertex_rule: str,
+    axes: tuple[int, int, int],
+) -> None:
+    """Test if points on vertices are assigned to the correct hexagons."""
+    point = np.array(point)[list(axes)]
+    expected = np.array(expected[vertex_rules.index(vertex_rule)])[list(axes)]
+    _, _, _, *indices = calc_ternary_indices(
+        *point[:, None], gridsize, (0, sum(point)) * 3, vertex_rule=vertex_rule)
+    np.testing.assert_array_equal(np.ravel(indices), expected)
+
+
+@pytest.mark.parametrize("gridsize, center_direction, expected", centers)
+def test_center_direction(
+    gridsize: int,
+    center_direction: str,
+    expected: tuple[int, int, int],
+) -> None:
+    """Test if the point on the center is assigned to the correct hexagon."""
+    # `extent` is chosen so that both the point and the grid spacing are integers.
+    _, _, _, *indices = calc_ternary_indices(
+        *np.full((3, 1), gridsize), gridsize, (0, 3 * gridsize) * 3,
+        center_direction=center_direction)
+    np.testing.assert_array_equal(np.ravel(indices), expected)
+
+
 @pytest.mark.parametrize("gridsize", [5, 6])
-def test_edge_midpoints(gridsize: int) -> None:
+def test_edges_are_even(gridsize: int) -> None:
     """Test if points on edge midpoints are distributed evenly to hexagons."""
     # Points with odd coordinates are on edge midpoints; the others on centers.
     points = np.array(get_integer_triangular_grid(2 * gridsize))
     points = points[:, (points % 2 == 1).any(axis=0)]
 
-    extent = (0, 2 * gridsize, 0, 2 * gridsize, 0, 2 * gridsize)
+    extent = (0, 2 * gridsize) * 3
     _, _, _, *indices = calc_ternary_indices(*points, gridsize, extent)
     i = ternary_to_serial(gridsize, *indices)
 
@@ -44,26 +124,26 @@ def test_edge_midpoints(gridsize: int) -> None:
     # Each edge is shared by two hexagons, and thus each hexagon should get half
     # of its edges inside the triangle, i.e., 3 for the interior hexagons, 2 for
     # those on the sides, and 1 for those on the corners.
-    centers = np.array(serial_to_ternary(gridsize, np.arange(n)))
-    counts_ref = 3 - (centers == 0).sum(axis=0)
+    hexagons = np.array(serial_to_ternary(gridsize, np.arange(n)))
+    counts_ref = 3 - (hexagons == 0).sum(axis=0)
     np.testing.assert_array_equal(counts, counts_ref)
 
 
-@pytest.mark.parametrize("rule", ["cyclic", "anticyclic"])
+@pytest.mark.parametrize("vertex_rule", vertex_rules)
 @pytest.mark.parametrize("gridsize, center", [(5, (1, 2, 2)), (6, (2, 2, 2))])
-def test_vertices(
+def test_vertices_are_even(
     gridsize: int,
     center: tuple[int, int, int],
-    rule: str,
+    vertex_rule: str,
 ) -> None:
     """Test if points on vertices are distributed evenly to hexagons."""
     # Points with coordinates not divisible by 3 are on vertices.
     points = np.array(get_integer_triangular_grid(3 * gridsize))
     points = points[:, (points % 3 != 0).all(axis=0)]
 
-    extent = (0, 3 * gridsize, 0, 3 * gridsize, 0, 3 * gridsize)
+    extent = (0, 3 * gridsize) * 3
     _, _, _, *indices = calc_ternary_indices(
-        *points, gridsize, extent, vertex_rule=rule)
+        *points, gridsize, extent, vertex_rule=vertex_rule)
     i = ternary_to_serial(gridsize, *indices)
 
     n = (gridsize + 1) * (gridsize + 2) // 2
@@ -72,78 +152,14 @@ def test_vertices(
     # Each vertex is shared by three hexagons, and thus the interior hexagons
     # should get 2, and those on the sides 1. Those on the corners get 0, and
     # the one at (or next to) the center gets the remaining one.
-    centers = np.array(serial_to_ternary(gridsize, np.arange(n)))
-    counts_ref = 2 - (centers == 0).sum(axis=0)
+    hexagons = np.array(serial_to_ternary(gridsize, np.arange(n)))
+    counts_ref = 2 - (hexagons == 0).sum(axis=0)
     counts_ref[ternary_to_serial(gridsize, *center)] += 1
     np.testing.assert_array_equal(counts, counts_ref)
 
 
-@pytest.mark.parametrize("a, b", [(1, 0), (2, 1)])
-# expected: axes toward which points on the l-r, r-t, and t-l edges are assigned
 @pytest.mark.parametrize(
-    "rule, expected", [("cyclic", "rtl"), ("anticyclic", "lrt")]
-)
-def test_edge_rule(rule: str, expected: str, a: int, b: int) -> None:
-    """Test if points on edges are assigned to the correct hexagons."""
-    # points on the l-r, r-t, and t-l edges
-    # The first rounding gives too large indices for (1, 0) and too small ones for
-    # (2, 1).
-    points = np.array([(b, a, a), (a, b, a), (a, a, b)]).T
-    n = 2 * a + b
-    _, _, _, *indices = calc_ternary_indices(
-        *points, 1, (0, n, 0, n, 0, n), edge_rule=rule)
-    selected = "".join("tlr"[i] for i in np.argmax(indices, axis=0))
-    np.testing.assert_array_equal(np.sum(indices, axis=0), 1)
-    assert selected == expected
-
-
-points_for_vertex_rule = [
-    # the line of vertices closest to the side of t = 0
-    ((1, 4, 7), "cyclic", (0, 1, 3)),
-    ((1, 4, 7), "anticyclic", (0, 2, 2)),
-    # the next line, where the direction is reversed
-    ((2, 5, 5), "cyclic", (1, 2, 1)),
-    ((2, 5, 5), "anticyclic", (1, 1, 2)),
-    # equally close to the sides of t = 0 and l = 0
-    ((1, 1, 10), "cyclic", (1, 0, 3)),
-    ((1, 1, 10), "anticyclic", (0, 1, 3)),
-    ((2, 2, 8), "cyclic", (1, 1, 2)),
-    ((2, 2, 8), "anticyclic", (1, 1, 2)),
-]
-
-
-# points on vertices for gridsize == 4, where hexagon centers are multiples of 3
-@pytest.mark.parametrize("point, rule, expected", points_for_vertex_rule)
-@pytest.mark.parametrize("shift", [0, 1, 2])
-def test_vertex_rule(
-    point: tuple[int, int, int],
-    rule: str,
-    expected: tuple[int, int, int],
-    shift: int,
-) -> None:
-    """Test if points on vertices are assigned to the correct hexagons."""
-    # The three axes should be equivalent.
-    _, _, _, *indices = calc_ternary_indices(
-        *np.roll(point, shift), 4, (0, 12, 0, 12, 0, 12),
-        vertex_rule=rule)
-    np.testing.assert_array_equal(np.ravel(indices), np.roll(expected, shift))
-
-
-@pytest.mark.parametrize("gridsize, axis, expected", centers)
-def test_center_along(
-    gridsize: int,
-    axis: str,
-    expected: tuple[int, int, int],
-) -> None:
-    """Test if the point on the center is assigned to the correct hexagon."""
-    _, _, _, *indices = calc_ternary_indices(
-        *np.ones((3, 1)), gridsize, (0, 3, 0, 3, 0, 3),
-        center_along=axis)
-    np.testing.assert_array_equal(np.ravel(indices), expected)
-
-
-@pytest.mark.parametrize(
-    "option", ["edge_rule", "vertex_rule", "center_along"]
+    "option", ["edge_rule", "vertex_rule", "center_direction"]
 )
 def test_unknown_option(option: str) -> None:
     """Test if unknown values of the options raise an error."""

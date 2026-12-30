@@ -10,7 +10,7 @@ def calc_ternary_indices(
     extent: Sequence[float],
     edge_rule: str = "away_from_center",
     vertex_rule: str = "toward_center",
-    center_along: str = "t",
+    center_direction: str = "tcorner",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
@@ -32,7 +32,7 @@ def calc_ternary_indices(
     on_edges = np.array([ft == it, fl == il, fr == ir])
     it, il, ir = _assign_edges(it, il, ir, on_edges, gridsize, edge_rule)
 
-    it, il, ir = _assign_vertices(it, il, ir, gridsize, vertex_rule, center_along)
+    it, il, ir = _assign_vertices(it, il, ir, gridsize, vertex_rule, center_direction)
 
     return st, sl, sr, it, il, ir
 
@@ -96,7 +96,7 @@ def _assign_vertices(
     ir,
     gridsize: int,
     vertex_rule: str,
-    center_along: str,
+    center_direction: str,
 ):
     """Assign points on grid vertices to one of the adjacent triangles.
 
@@ -131,13 +131,15 @@ def _assign_vertices(
     next to the center, which gets three.
 
     The only exception is the center, where all the three indices are equal.
-    There, the point is moved along the two axes other than ``center_along`` for
-    "toward_center" and "away_from_corner", i.e., into a downward triangle, and along
-    ``center_along`` for "away_from_center" and "away_from_side", i.e., into an upward
-    triangle.
+    There, the point is assigned according to ``center_direction`` irrespective of
+    ``vertex_rule``. For, e.g., "tcorner", it is moved along the two axes other than
+    t, i.e., into the downward triangle toward the corner for t. For "tside", it is
+    moved along t, i.e., into the upward triangle toward the opposite side.
     """
-    if center_along not in ("t", "l", "r"):
-        raise ValueError(f"Unknown center_along: {center_along!r}")
+    if center_direction not in (
+        "tcorner", "lcorner", "rcorner", "tside", "lside", "rside"
+    ):
+        raise ValueError(f"Unknown center_direction: {center_direction!r}")
 
     indices = np.array([it, il, ir])
 
@@ -159,8 +161,8 @@ def _assign_vertices(
     is_vertex = it + il + ir == gridsize
     is_center = is_vertex & (it == il) & (il == ir)
 
-    is_along = np.array([axis == center_along for axis in "tlr"])
-    if vertex_rule in ("toward_center", "away_from_corner"):
+    is_along = np.array([axis == center_direction[0] for axis in "tlr"])
+    if center_direction.endswith("corner"):
         is_along = ~is_along
     is_along = is_along.reshape((3,) + (1,) * is_center.ndim)
 
