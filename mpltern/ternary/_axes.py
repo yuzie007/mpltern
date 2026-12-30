@@ -528,7 +528,7 @@ class TernaryAxes(TernaryAxesBase):
         else:
             # store the C values in a list per hexagon index
             Cs = [[] for _ in range(1 + n)]
-            for i in range(len(C)):
+            for i in range(len(indices)):
                 Cs[indices[i]].append(C[i])
             if mincnt is None:
                 mincnt = 1
@@ -852,7 +852,7 @@ class TernaryAxes(TernaryAxesBase):
         else:
             # store the C values in a list per hexagon index
             Cs = [[] for _ in range(1 + n)]
-            for i in range(len(C)):
+            for i in range(len(indices)):
                 Cs[indices[i]].append(C[i])
             if mincnt is None:
                 mincnt = 1

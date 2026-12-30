@@ -83,6 +83,14 @@ The order of the two limits for each axis does not matter, as in ``ax.set_ternar
 ``r`` with the normalized values. The input arrays are now kept unchanged
 (https://github.com/yuzie007/mpltern/pull/29).
 
+``hexbin`` and ``tribin`` with too short ``C``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When ``C`` was shorter than ``t``, ``l``, and ``r``, ``ax.hexbin`` and ``ax.tribin``
+silently ignored the points without the corresponding values.
+This now raises ``IndexError`` as in Matplotlib
+(https://github.com/yuzie007/mpltern/pull/31).
+
 ``data`` in ``hexbin`` and ``tribin``
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
