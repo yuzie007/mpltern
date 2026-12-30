@@ -71,13 +71,15 @@ To display them, e.g., as zeros for ``np.sum``, specify ``mincnt=0``
 When ``extent`` did not form a triangle but, e.g., a hexagon,
 ``ax.hexbin`` and ``ax.tribin`` could count points in wrong bins or miss them, and
 ``ax.tribin`` could raise ``IndexError``.
-The bins are now made in the triangle given by the lower limits.
+The bins are now made in the triangle given by the lower limits
+(https://github.com/yuzie007/mpltern/pull/29).
 
 ``hexbin`` and ``tribin`` with input arrays
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 ``ax.hexbin`` and ``ax.tribin`` could overwrite the input arrays of ``t``, ``l``, and
-``r`` with the normalized values. The input arrays are now kept unchanged.
+``r`` with the normalized values. The input arrays are now kept unchanged
+(https://github.com/yuzie007/mpltern/pull/29).
 
 ``data`` in ``hexbin`` and ``tribin``
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -110,6 +112,8 @@ triangle, i.e., from 0 to ``ternary_sum`` for all the three axes.
 Previously, it was taken from the limits of the axes, and hence the bins depended on
 whether the limits were set before or after the call.
 To have the bins within specific limits, specify ``extent``.
+See :doc:`gallery <../gallery/statistics/12.with_limits>`
+(https://github.com/yuzie007/mpltern/pull/29).
 
 The ``prec`` parameter of ``get_triangular_grid``, ``get_shanon_entropies``,
 and ``get_dirichlet_pdfs`` in ``mpltern.datasets`` is no longer used and is
