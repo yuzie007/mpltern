@@ -1,5 +1,7 @@
 """Tests for datasets"""
 import os
+from fractions import Fraction
+from math import factorial
 
 import numpy as np
 import pytest
@@ -54,3 +56,22 @@ def test_prec(func):
     """Test if `FutureWarning` is raised when `prec` is specified."""
     with pytest.warns(FutureWarning, match="prec"):
         func(n=2, prec=1e-6)
+
+
+@pytest.mark.parametrize("alpha", [(60, 60, 60), (100, 100, 100), (500, 500, 500),
+                                  (100, 200, 300), (1, 100, 200)])
+@pytest.mark.parametrize("n", [4, 7, 10])
+def test_get_dirichlet_pdfs_large_alpha(alpha, n):
+    """Large positive concentrations should not overflow during normalization."""
+    t, l, r, pdfs = get_dirichlet_pdfs(n=n, alpha=alpha)
+    counts = np.rint(np.stack((t, l, r), axis=1) * (n - 1)).astype(int)
+    a, b, c = alpha
+    normalizer = Fraction(factorial(a + b + c - 1),
+                          factorial(a - 1) * factorial(b - 1) * factorial(c - 1))
+    expected = [
+        float(normalizer * Fraction(int(i), n - 1)**(a - 1)
+              * Fraction(int(j), n - 1)**(b - 1)
+              * Fraction(int(k), n - 1)**(c - 1))
+        for i, j, k in counts
+    ]
+    np.testing.assert_allclose(pdfs, expected, rtol=1e-11, atol=1e-290)
