@@ -10,7 +10,7 @@ TriBin on triangle borders
 In ``ax.tribin``, points exactly on the borders of the triangles are shared by two
 triangles (on edges) or by up to six triangles (on vertices).
 Each point is still counted only once, and the options ``edge_rule``,
-``vertex_rule``, and ``center_along`` control in which of the adjacent
+``vertex_rule``, and ``center_direction`` control in which of the adjacent
 triangles.
 
 These options matter mostly for data on a regular grid.
@@ -193,40 +193,41 @@ colorbar.set_label("Count", rotation=270, va="baseline")
 plt.show()
 
 # %%
-# ``center_along``
-# ----------------
+# ``center_direction``
+# --------------------
 #
 # If ``gridsize`` is a multiple of 3, the center is also on a vertex.
 # There, no triangle can be selected symmetrically,
-# and ``center_along`` specifies the axis along which the point is assigned, i.e.,
-# on the line through the center and the corner for this axis.
+# and ``center_direction`` specifies the direction in which the point is assigned,
+# irrespective of ``vertex_rule``.
 # Below, only one point is put on the center.
+#
+# - ``"tcorner"`` (default), ``"lcorner"``, and ``"rcorner"`` assign the point toward
+#   this corner of the whole triangle, which selects a downward triangle.
+# - ``"tside"``, ``"lside"``, and ``"rside"`` assign the point toward this side of the
+#   whole triangle, i.e., the one opposite to the corner for this axis, which selects
+#   an upward triangle.
 
 gridsize = 3
 t = l = r = np.array([1])
 
-fig = plt.figure(figsize=(10.8, 14.4))
-subfigs = fig.subfigures(4, 3)
+fig = plt.figure(figsize=(10.8, 7.2))
+subfigs = fig.subfigures(2, 3)
 
-for i, vertex_rule in enumerate(vertex_rules):
-    for j, center_along in enumerate(["t", "l", "r"]):
-        subfigs[i, j].subplots_adjust(left=0.1125, right=0.8875)
-        ax = subfigs[i, j].add_subplot(projection="ternary", ternary_sum=gridsize)
-        pc = ax.tribin(
-            t, l, r, gridsize=gridsize,
-            vertex_rule=vertex_rule,
-            center_along=center_along,
-            cmap="Blues", vmin=0, vmax=3, edgecolors="k",
-        )
-        ax.scatter(t, l, r, color="C3", zorder=3)
-        draw_arrows(
-            ax, t, l, r, gridsize,
-            vertex_rule=vertex_rule,
-            center_along=center_along,
-        )
-        add_counts(ax, pc)
-        ax.set_title(f'"{vertex_rule}", "{center_along}"')
-        for axis in [ax.taxis, ax.laxis, ax.raxis]:
-            axis.set_major_locator(MultipleLocator(1))
+directions = ["tcorner", "lcorner", "rcorner", "tside", "lside", "rside"]
+for subfig, center_direction in zip(subfigs.flat, directions):
+    subfig.subplots_adjust(left=0.1125, right=0.8875)
+    ax = subfig.add_subplot(projection="ternary", ternary_sum=gridsize)
+    pc = ax.tribin(
+        t, l, r, gridsize=gridsize,
+        center_direction=center_direction,
+        cmap="Blues", vmin=0, vmax=3, edgecolors="k",
+    )
+    ax.scatter(t, l, r, color="C3", zorder=3)
+    draw_arrows(ax, t, l, r, gridsize, center_direction=center_direction)
+    add_counts(ax, pc)
+    ax.set_title(f'center_direction="{center_direction}"')
+    for axis in [ax.taxis, ax.laxis, ax.raxis]:
+        axis.set_major_locator(MultipleLocator(1))
 
 plt.show()

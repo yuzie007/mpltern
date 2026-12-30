@@ -12,7 +12,7 @@ from mpltern.hexbin_helpers import (
 
 # hexagons that the center is assigned to
 centers = (
-    # gridsize, center_along, expected
+    # gridsize, center_direction, expected
     (4, "t", (2, 1, 1)),
     (4, "l", (1, 2, 1)),
     (4, "r", (1, 1, 2)),
@@ -129,21 +129,22 @@ def test_vertex_rule(
     np.testing.assert_array_equal(np.ravel(indices), np.roll(expected, shift))
 
 
-@pytest.mark.parametrize("gridsize, axis, expected", centers)
-def test_center_along(
+@pytest.mark.parametrize("gridsize, center_direction, expected", centers)
+def test_center_direction(
     gridsize: int,
-    axis: str,
+    center_direction: str,
     expected: tuple[int, int, int],
 ) -> None:
     """Test if the point on the center is assigned to the correct hexagon."""
+    # `extent` is chosen so that both the point and the grid spacing are integers.
     _, _, _, *indices = calc_ternary_indices(
-        *np.ones((3, 1)), gridsize, (0, 3, 0, 3, 0, 3),
-        center_along=axis)
+        *np.full((3, 1), gridsize), gridsize, (0, 3 * gridsize) * 3,
+        center_direction=center_direction)
     np.testing.assert_array_equal(np.ravel(indices), expected)
 
 
 @pytest.mark.parametrize(
-    "option", ["edge_rule", "vertex_rule", "center_along"]
+    "option", ["edge_rule", "vertex_rule", "center_direction"]
 )
 def test_unknown_option(option: str) -> None:
     """Test if unknown values of the options raise an error."""

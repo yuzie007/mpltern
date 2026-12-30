@@ -10,7 +10,7 @@ def calc_ternary_indices(
     extent: Sequence[float],
     edge_rule: str = "cyclic",
     vertex_rule: str = "cyclic",
-    center_along: str = "t",
+    center_direction: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
 
@@ -68,7 +68,7 @@ def calc_ternary_indices(
     # excess == +1.
     #
     # On the center of the triangle, all the three indices are equal, and the axis
-    # given by `center_along` is corrected.
+    # given by `center_direction` is corrected.
     is_vertex = is_max.all(axis=0)
     indices = np.array([it, il, ir])
     is_min = indices == indices.min(axis=0)
@@ -114,12 +114,12 @@ def calc_ternary_indices(
     else:
         raise ValueError(f"Unknown edge_rule: {edge_rule!r}")
 
-    if center_along not in ("t", "l", "r"):
-        raise ValueError(f"Unknown center_along: {center_along!r}")
+    if center_direction not in ("t", "l", "r"):
+        raise ValueError(f"Unknown center_direction: {center_direction!r}")
 
     # axis to be corrected
     axis = np.argmax(is_max & ~loses_tie, axis=0)
-    axis = np.where(is_center, "tlr".index(center_along), axis)
+    axis = np.where(is_center, "tlr".index(center_direction), axis)
 
     # Correct only the selected axis. Nothing changes if excess == 0.
     it -= excess * (axis == 0)

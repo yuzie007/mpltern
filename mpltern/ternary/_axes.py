@@ -313,7 +313,7 @@ class TernaryAxes(TernaryAxesBase):
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
                *, edge_rule='cyclic', vertex_rule='cyclic',
-               center_along='t',
+               center_direction='t',
                **kwargs):
         """
         Make a 2D hexagonal binning plot of points *t*, *l*, *r*.
@@ -388,12 +388,13 @@ class TernaryAxes(TernaryAxesBase):
             These are the directions for the vertices closest to the side. They
             alternate from one line of vertices to the next.
 
-            See *center_along* for points exactly on the center.
+            See *center_direction* for points exactly on the center.
 
-        center_along : {'t', 'l', 'r'}, default: 't'
+        center_direction : {'t', 'l', 'r'}, default: 't'
             Axis along which points exactly on the center, where three hexagons
             meet, are assigned. The hexagon on the line through the center and
-            the corner for this axis is selected.
+            the corner for this axis is selected. Depending on *gridsize*, it is
+            on the side of the corner (e.g., 4) or on the opposite side (e.g., 5).
             This matters only if *gridsize* is not a multiple of 3;
             otherwise, the center is inside a hexagon.
 
@@ -459,7 +460,7 @@ class TernaryAxes(TernaryAxesBase):
         _api.check_in_list(
             ['cyclic', 'anticyclic'], vertex_rule=vertex_rule)
         _api.check_in_list(
-            ['t', 'l', 'r'], center_along=center_along)
+            ['t', 'l', 'r'], center_direction=center_direction)
 
         self._process_unit_info(
             [("t", t), ("l", l), ("r", r)], kwargs, convert=False)
@@ -485,7 +486,7 @@ class TernaryAxes(TernaryAxesBase):
 
         st, sl, sr, it, il, ir = hexbin_helpers.calc_ternary_indices(
             t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax),
-            edge_rule, vertex_rule, center_along)
+            edge_rule, vertex_rule, center_direction)
 
         # flat indices, plus one so that out-of-range points go to position 0.
         indices = hexbin_helpers.ternary_to_serial(gridsize, it, il, ir) + 1
@@ -596,7 +597,7 @@ class TernaryAxes(TernaryAxesBase):
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
                *, edge_rule='away_from_center', vertex_rule='toward_center',
-               center_along='t',
+               center_direction='tcorner',
                **kwargs):
         """
         Make a 2D triangular binning plot of points *t*, *l*, *r*.
@@ -697,17 +698,19 @@ class TernaryAxes(TernaryAxesBase):
             points are on all the vertices and the midpoints of all the edges, they
             are distributed evenly among the triangles.
 
-        center_along : {'t', 'l', 'r'}, default: 't'
-            Axis along which points exactly on the center are assigned, i.e., on
-            the line through the center and the corner for this axis.
-            There, all the adjacent triangles as well as all the three corners and
-            sides are equally near, and hence *vertex_rule* cannot select a triangle.
+        center_direction : {'tcorner', 'lcorner', 'rcorner', 'tside', 'lside', \
+'rside'}, default: 'tcorner'
+            Direction in which points exactly on the center of the whole triangle are
+            assigned. There, all the adjacent triangles as well as all the three
+            corners and sides are equally near, and hence *vertex_rule* cannot
+            select a triangle.
             This matters only if *gridsize* is a multiple of 3.
 
-            - For 'toward_center' and 'away_from_corner', the points are assigned
-              toward the corner for this axis, which selects a downward triangle.
-            - For 'away_from_center' and 'away_from_side', the points are assigned
-              away from the corner for this axis, which selects an upward triangle.
+            - 'tcorner', 'lcorner', 'rcorner': Toward this corner of the whole
+              triangle, which selects a downward triangle.
+            - 'tside', 'lside', 'rside': Toward this side of the whole triangle,
+              i.e., the one opposite to the corner for this axis, which selects an
+              upward triangle.
 
         Returns
         -------
@@ -775,7 +778,8 @@ class TernaryAxes(TernaryAxesBase):
              'away_from_side'],
             vertex_rule=vertex_rule)
         _api.check_in_list(
-            ['t', 'l', 'r'], center_along=center_along)
+            ['tcorner', 'lcorner', 'rcorner', 'tside', 'lside', 'rside'],
+            center_direction=center_direction)
 
         self._process_unit_info(
             [("t", t), ("l", l), ("r", r)], kwargs, convert=False)
@@ -801,7 +805,7 @@ class TernaryAxes(TernaryAxesBase):
 
         st, sl, sr, it, il, ir = tribin_helpers.calc_ternary_indices(
             t, l, r, gridsize, (tmin, tmax, lmin, lmax, rmin, rmax),
-            edge_rule, vertex_rule, center_along)
+            edge_rule, vertex_rule, center_direction)
 
         # flat indices, plus one so that out-of-range points go to position 0.
         indices = tribin_helpers.ternary_to_serial(gridsize, it, il, ir) + 1

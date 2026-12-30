@@ -13,7 +13,7 @@ What's new
 when they are exactly on vertices of the triangular grid.
 Such points are now assigned to one of the adjacent triangles as symmetrically
 as possible, which can be controlled by the new options ``vertex_rule``
-and ``center_along``.
+and ``center_direction``.
 
 Points exactly on edges of the triangles were always counted in the upward
 triangles, which made an artificial contrast to the downward triangles.
@@ -32,7 +32,7 @@ Points exactly on edges or vertices of hexagons in ``ax.hexbin`` are now
 assigned to one of the nearest hexagons in such a way that the three axes are
 treated equivalently, except at the center of the triangle.
 This can be controlled by the new options ``edge_rule``,
-``vertex_rule``, and ``center_along``.
+``vertex_rule``, and ``center_direction``.
 See :doc:`gallery <../gallery/statistics/20.hexbin_borders>`.
 
 ``hexbin`` and ``tribin`` with empty bins removed
