@@ -226,3 +226,11 @@ def test_swapped_extent(ternary_sum):
     pc = ax.tribin(t, l, r, gridsize=10, extent=extent)
 
     np.testing.assert_array_equal(pc.get_array(), pc_ref.get_array())
+
+
+def test_short_c():
+    """Test if `C` shorter than the points raises an error as in Matplotlib."""
+    t, l, r = np.random.dirichlet(alpha=(2.0, 2.0, 2.0), size=200).T
+    ax = plt.figure().add_subplot(projection="ternary")
+    with pytest.raises(IndexError):
+        ax.tribin(t, l, r, C=np.ones(100), gridsize=10)
