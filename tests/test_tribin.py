@@ -176,3 +176,37 @@ def test_data():
     pc_ref = ax.tribin(t, l, r, c, gridsize=10)
     pc = ax.tribin("top", "left", "right", "weight", gridsize=10, data=data)
     np.testing.assert_array_equal(pc.get_array(), pc_ref.get_array())
+
+
+@pytest.mark.parametrize("ternary_sum", [1.0, 100.0, -1.0])
+@pytest.mark.parametrize("vmin, vmax", [(0.0, 0.5), (0.1, 0.7)])
+def test_bins_irrespective_of_ternary_lim(vmin, vmax, ternary_sum):
+    """Test if the default bins do not depend on the limits of the axes."""
+    np.random.seed(19680801)
+    t, l, r = np.random.dirichlet(alpha=(2.0, 2.0, 2.0), size=200).T
+
+    ax = plt.figure().add_subplot(projection="ternary", ternary_sum=ternary_sum)
+    pc_ref = ax.tribin(t, l, r, gridsize=6)
+    ax.set_ternary_lim(*np.array([vmin, vmax] * 3) * ternary_sum)
+    pc = ax.tribin(t, l, r, gridsize=6)
+
+    assert pc_ref.get_array().sum() == 200
+    np.testing.assert_array_equal(pc.get_array(), pc_ref.get_array())
+
+
+@pytest.mark.parametrize("ternary_sum", [1.0, 100.0, -1.0])
+@pytest.mark.parametrize("vmin, vmax", [(0.0, 0.5), (0.1, 0.7)])
+def test_hexagonal_extent(vmin, vmax, ternary_sum):
+    """Test if the bins are made in the triangle given by the lower limits."""
+    np.random.seed(19680801)
+    t, l, r = np.random.dirichlet(alpha=(2.0, 2.0, 2.0), size=200).T
+    hexagon = np.array([vmin, vmax] * 3) * ternary_sum
+    triangle = np.array([vmin, 1.0 - 2.0 * vmin] * 3) * ternary_sum
+
+    ax = plt.figure().add_subplot(projection="ternary", ternary_sum=ternary_sum)
+    pc_ref = ax.tribin(t, l, r, gridsize=6, extent=triangle)
+    pc = ax.tribin(t, l, r, gridsize=6, extent=hexagon)
+
+    is_inside = np.min([t, l, r], axis=0) >= vmin
+    assert pc_ref.get_array().sum() >= np.count_nonzero(is_inside)
+    np.testing.assert_array_equal(pc.get_array(), pc_ref.get_array())

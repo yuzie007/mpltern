@@ -1,23 +1,27 @@
 import logging
 import warnings
 
-import numpy as np
-
 import matplotlib as mpl
-import matplotlib.cbook as cbook
+import matplotlib.axis as maxis
 import matplotlib.patches as mpatches
 import matplotlib.transforms as mtransforms
-import matplotlib.axis as maxis
+import numpy as np
+from matplotlib import _api, cbook
 from matplotlib.axes import Axes
-from matplotlib import _api
+
+from mpltern._ternary_helpers import calc_triangular_max
+from mpltern.ternary.axis import LAxis, RAxis, TAxis
 from mpltern.ternary.spines import Spine
 from mpltern.ternary.transforms import (
-    TernaryAxisTransform, TernaryTickLabelShift,
-    TernaryAxisLabelSTransform, TernaryAxisLabelCTransform,
-    H2THeightTransform, H2TWidthTransform,
+    BarycentricTransform,
+    H2THeightTransform,
+    H2TWidthTransform,
+    TernaryAxisLabelCTransform,
+    TernaryAxisLabelSTransform,
+    TernaryAxisTransform,
     TernaryLinearTransform,
-    BarycentricTransform)
-from mpltern.ternary.axis import TAxis, LAxis, RAxis
+    TernaryTickLabelShift,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -640,11 +644,9 @@ class TernaryAxesBase(Axes):
         tmin = self.get_tlim()[0]
         lmin = self.get_llim()[0]
         rmin = self.get_rlim()[0]
-        return [
-            [self.ternary_sum - lmin - rmin, lmin, rmin],
-            [tmin, self.ternary_sum - rmin - tmin, rmin],
-            [tmin, lmin, self.ternary_sum - tmin - lmin],
-        ]
+        tn_sum = self.ternary_sum
+        tmax, lmax, rmax = calc_triangular_max(tmin, lmin, rmin, tn_sum)
+        return [[tmax, lmin, rmin], [tmin, lmax, rmin], [tmin, lmin, rmax]]
 
     def _create_bbox_from_ternary_lim(self, fit: str = "rectangle"):
         if fit == "rectangle":
@@ -753,15 +755,15 @@ class TernaryAxesBase(Axes):
         self.viewLLim.intervalx = lmin, lmax
         self.viewRLim.intervalx = rmin, rmax
 
-        self.viewOuterTLim.intervalx = tmin, tn_sum - lmin - rmin
-        self.viewOuterLLim.intervalx = lmin, tn_sum - tmin - rmin
-        self.viewOuterRLim.intervalx = rmin, tn_sum - tmin - lmin
+        tmax, lmax, rmax = calc_triangular_max(tmin, lmin, rmin, tn_sum)
+        self.viewOuterTLim.intervalx = tmin, tmax
+        self.viewOuterLLim.intervalx = lmin, lmax
+        self.viewOuterRLim.intervalx = rmin, rmax
 
     def set_ternary_min(self, tmin, lmin, rmin, fit: str = "rectangle"):
         """Set the minimum values for ternary limits."""
-        tmax = self.ternary_sum - lmin - rmin
-        lmax = self.ternary_sum - rmin - tmin
-        rmax = self.ternary_sum - tmin - lmin
+        tn_sum = self.ternary_sum
+        tmax, lmax, rmax = calc_triangular_max(tmin, lmin, rmin, tn_sum)
         self.set_ternary_lim(tmin, tmax, lmin, lmax, rmin, rmax, fit)
 
     def set_ternary_max(self, tmax, lmax, rmax, fit: str = "rectangle"):

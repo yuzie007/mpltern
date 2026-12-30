@@ -1,19 +1,18 @@
-import numpy as np
-
-import matplotlib.cbook as cbook
 import matplotlib.collections as mcoll
 import matplotlib.colors as mcolors
 import matplotlib.lines as mlines
 import matplotlib.patches as mpatches
 import matplotlib.transforms as mtransforms
-from matplotlib import _api, _preprocess_data
+import numpy as np
+from matplotlib import _api, _preprocess_data, cbook
+
+from mpltern import hexbin_helpers, tribin_helpers
+from mpltern._ternary_helpers import calc_triangular_max, normalize_tlr
 from mpltern._ternary_parsers import (
-    parse_ternary_single,
     parse_ternary_multiple,
+    parse_ternary_single,
     parse_ternary_vector,
 )
-from mpltern import hexbin_helpers
-from mpltern import tribin_helpers
 from mpltern.ternary._base import TernaryAxesBase
 
 
@@ -387,7 +386,11 @@ class TernaryAxes(TernaryAxesBase):
 
         extent : 6-tuple of float, default: *None*
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
-            The default assigns the limits based on *tlim*, *llim*, *rlim*.
+            The default is from 0 to *ternary_sum* for all the three axes,
+            irrespective of the limits of the axes.
+            If the given limits do not form a triangle but, e.g., a hexagon, the
+            bins are made in the triangle given by the lower limits, and
+            *gridsize* is for this triangle.
 
         edge_rule : {'cyclic', 'anticyclic'}, default: 'cyclic'
             Rule to assign points exactly on the edge shared by two hexagons,
@@ -493,14 +496,14 @@ class TernaryAxes(TernaryAxesBase):
         l = np.asarray(l, float)
         r = np.asarray(r, float)
 
-        t, l, r = _normalize_tlr(t, l, r, self.ternary_sum)
+        ternary_sum = self.ternary_sum
+        t, l, r = normalize_tlr(t, l, r, ternary_sum)
 
-        if extent is not None:
-            tmin, tmax, lmin, lmax, rmin, rmax = extent
-        else:
-            tmin, tmax = self.get_tlim()
-            lmin, lmax = self.get_llim()
-            rmin, rmax = self.get_rlim()
+        if extent is None:
+            extent = (0.0, ternary_sum) * 3
+        # The bins are made in the triangle given by the lower limits.
+        tmin, _, lmin, _, rmin, _ = extent
+        tmax, lmax, rmax = calc_triangular_max(tmin, lmin, rmin, ternary_sum)
 
         # number of hexagons
         n = (gridsize + 1) * (gridsize + 2) // 2
@@ -671,7 +674,11 @@ class TernaryAxes(TernaryAxesBase):
 
         extent : 6-tuple of float, default: *None*
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
-            The default assigns the limits based on *tlim*, *llim*, *rlim*.
+            The default is from 0 to *ternary_sum* for all the three axes,
+            irrespective of the limits of the axes.
+            If the given limits do not form a triangle but, e.g., a hexagon, the
+            bins are made in the triangle given by the lower limits, and
+            *gridsize* is for this triangle.
 
         edge_rule : {'away_from_center', 'toward_center', 'away_from_corner', \
 'away_from_side', 'upward', 'downward'}, default: 'away_from_center'
@@ -812,14 +819,14 @@ class TernaryAxes(TernaryAxesBase):
         l = np.asarray(l, float)
         r = np.asarray(r, float)
 
-        t, l, r = _normalize_tlr(t, l, r, self.ternary_sum)
+        ternary_sum = self.ternary_sum
+        t, l, r = normalize_tlr(t, l, r, ternary_sum)
 
-        if extent is not None:
-            tmin, tmax, lmin, lmax, rmin, rmax = extent
-        else:
-            tmin, tmax = self.get_tlim()
-            lmin, lmax = self.get_llim()
-            rmin, rmax = self.get_rlim()
+        if extent is None:
+            extent = (0.0, ternary_sum) * 3
+        # The bins are made in the triangle given by the lower limits.
+        tmin, _, lmin, _, rmin, _ = extent
+        tmax, lmax, rmax = calc_triangular_max(tmin, lmin, rmin, ternary_sum)
 
         # number of triangles
         n = gridsize ** 2
@@ -937,17 +944,3 @@ class TernaryAxes(TernaryAxesBase):
     tricontourf = parse_ternary_single(TernaryAxesBase.tricontourf)
     tripcolor = parse_ternary_single(TernaryAxesBase.tripcolor)
     triplot = parse_ternary_single(TernaryAxesBase.triplot)
-
-
-def _normalize_tlr(t, l, r, ternary_sum):
-    """Normalize ternary values
-
-    This is used only in `hexbin` and `tribin` because in these methods ternary
-    values must be analyzed inside.
-    In the other methods ternary values are normalized in parsers beforehand.
-    """
-    scale = ternary_sum / (t + l + r)
-    t *= scale
-    l *= scale
-    r *= scale
-    return t, l, r
