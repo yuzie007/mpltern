@@ -73,6 +73,8 @@ When ``extent`` did not form a triangle but, e.g., a hexagon,
 ``ax.tribin`` could raise ``IndexError``.
 The bins are now made in the triangle given by the lower limits
 (https://github.com/yuzie007/mpltern/pull/29).
+The order of the two limits for each axis does not matter, as in ``ax.set_ternary_lim``
+(https://github.com/yuzie007/mpltern/pull/30).
 
 ``hexbin`` and ``tribin`` with input arrays
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
