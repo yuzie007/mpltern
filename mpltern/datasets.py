@@ -1,5 +1,5 @@
 import warnings
-from math import gamma
+from math import lgamma
 
 import numpy as np
 
@@ -113,8 +113,13 @@ def get_dirichlet_pdfs(n=61, alpha=(1.0, 1.0, 1.0), prec=None):
     tn0, tn1, tn2 = get_triangular_grid(n)
     x = np.stack((tn0, tn1, tn2), axis=-1)
     alpha = np.array(alpha)
-    c = gamma(np.sum(alpha)) / np.prod([gamma(_) for _ in alpha])
-    pdfs = c * np.prod(x ** (alpha - 1.0), axis=1)
+    log_c = lgamma(np.sum(alpha)) - sum(lgamma(a) for a in alpha)
+    log_x = np.full_like(x, -np.inf)
+    np.log(x, out=log_x, where=x > 0)
+    log_terms = np.zeros_like(x)
+    # Avoid 0 * log(0) for unit concentrations (0**0 == 1).
+    np.multiply(log_x, alpha - 1.0, out=log_terms, where=alpha != 1.0)
+    pdfs = np.exp(log_c + np.sum(log_terms, axis=1))
     return tn0, tn1, tn2, pdfs
 
 
