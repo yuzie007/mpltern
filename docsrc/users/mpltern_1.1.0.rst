@@ -23,7 +23,8 @@ By default, points on edges are assigned away from the center of the whole trian
 those on vertices toward it, which partly compensate each other if points are on both.
 The previous behavior is available with ``edge_rule="upward"``.
 
-See :doc:`gallery <../gallery/statistics/21.tribin_borders>`.
+See :doc:`gallery <../gallery/statistics/21.tribin_borders>` and
+:doc:`background <../bin_borders>`.
 
 ``hexbin`` for points on hexagon borders
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -33,7 +34,8 @@ assigned to one of the nearest hexagons in such a way that the three axes are
 treated equivalently, except at the center of the triangle.
 This can be controlled by the new options ``edge_rule``,
 ``vertex_rule``, and ``center_direction``.
-See :doc:`gallery <../gallery/statistics/20.hexbin_borders>`.
+See :doc:`gallery <../gallery/statistics/20.hexbin_borders>` and
+:doc:`background <../bin_borders>`.
 
 ``hexbin`` and ``tribin`` with empty bins removed
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

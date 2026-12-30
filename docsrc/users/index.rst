@@ -7,5 +7,6 @@ Tips
 
    ../implemented_methods.rst
    ../conventions.rst
+   ../bin_borders.rst
    ../api.rst
    ../alternatives.rst

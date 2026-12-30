@@ -15,6 +15,8 @@ hexagons.
 
 These options matter mostly for data on a regular grid.
 For continuously distributed data, points are rarely exactly on the borders.
+
+See :doc:`/bin_borders` for the background.
 """
 import matplotlib.pyplot as plt
 import numpy as np
