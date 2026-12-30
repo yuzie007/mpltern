@@ -595,7 +595,7 @@ class TernaryAxes(TernaryAxesBase):
                cmap=None, norm=None, vmin=None, vmax=None,
                alpha=None, linewidths=None, edgecolors='face',
                reduce_C_function=np.mean, mincnt=None, marginals=False,
-               *, edge_rule='away_from_corner', vertex_rule='away_from_side',
+               *, edge_rule='away_from_center', vertex_rule='toward_center',
                center_along='t',
                **kwargs):
         """
@@ -650,13 +650,17 @@ class TernaryAxes(TernaryAxesBase):
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
             The default assigns the limits based on *tlim*, *llim*, *rlim*.
 
-        edge_rule : {'away_from_corner', 'away_from_side', 'upward', 'downward'}, \
-default: 'away_from_corner'
+        edge_rule : {'away_from_center', 'toward_center', 'away_from_corner', \
+'away_from_side', 'upward', 'downward'}, default: 'away_from_center'
             Rule to assign points exactly on grid edges, which are shared by an
             upward triangle, i.e., one oriented like the whole triangle, and a
             downward triangle. All the options are symmetric with respect to the
             three axes.
 
+            - 'away_from_center': Away from the center of the whole triangle. If
+              both the triangles are equally far, the downward one is selected.
+            - 'toward_center': Toward the center of the whole triangle. If both the
+              triangles are equally near, the upward one is selected.
             - 'away_from_corner': Away from the nearest corner of the whole
               triangle. This mostly gives two edges to each upward triangle and
               one edge to each downward triangle.
@@ -669,12 +673,19 @@ default: 'away_from_corner'
             - 'downward': Always the downward triangle, except on the sides of the
               whole triangle, where there are only upward triangles.
 
-        vertex_rule : {'away_from_corner', 'away_from_side'}, \
-default: 'away_from_side'
+        vertex_rule : {'toward_center', 'away_from_center', 'away_from_corner', \
+'away_from_side'}, default: 'toward_center'
             Rule to assign points exactly on grid vertices, which are shared by up
-            to six triangles. Both options are symmetric with respect to the three
-            axes except at the center.
+            to six triangles. All the options are symmetric with respect to the
+            three axes except at the center.
 
+            - 'toward_center': Toward the center of the whole triangle. If an upward
+              and a downward triangle are equally near, the upward one is selected.
+            - 'away_from_center': Away from the center of the whole triangle. If an
+              upward and a downward triangle are equally far, the downward one is
+              selected. In the middle of a side of the whole triangle, two upward
+              triangles are equally far, and the downward one between them is
+              selected.
             - 'away_from_corner': Away from the nearest corner of the whole
               triangle, or from both if two are equally near. This mostly selects
               upward triangles.
@@ -682,20 +693,21 @@ default: 'away_from_side'
               or from both if two are equally near. This mostly selects downward
               triangles.
 
-            The defaults of *edge_rule* and *vertex_rule* are different so that
-            their preferences for upward and downward triangles partly cancel.
+            The defaults of *edge_rule* and *vertex_rule* are complementary. If the
+            points are on all the vertices and the midpoints of all the edges, they
+            are distributed evenly among the triangles.
 
         center_along : {'t', 'l', 'r'}, default: 't'
             Axis along which points exactly on the center are assigned, i.e., on
             the line through the center and the corner for this axis.
-            There, all the three corners and sides are equally near,
-            and hence *vertex_rule* cannot select a triangle.
+            There, all the adjacent triangles as well as all the three corners and
+            sides are equally near, and hence *vertex_rule* cannot select a triangle.
             This matters only if *gridsize* is a multiple of 3.
 
-            - For 'away_from_corner', the points are assigned toward the corner for
-              this axis, which selects a downward triangle.
-            - For 'away_from_side', the points are assigned away from the corner for
-              this axis, which selects an upward triangle.
+            - For 'toward_center' and 'away_from_corner', the points are assigned
+              toward the corner for this axis, which selects a downward triangle.
+            - For 'away_from_center' and 'away_from_side', the points are assigned
+              away from the corner for this axis, which selects an upward triangle.
 
         Returns
         -------
@@ -755,10 +767,13 @@ default: 'away_from_side'
         hexbin : 2D histogram hexagonal bins
         """
         _api.check_in_list(
-            ['away_from_corner', 'away_from_side', 'upward', 'downward'],
+            ['away_from_center', 'toward_center', 'away_from_corner',
+             'away_from_side', 'upward', 'downward'],
             edge_rule=edge_rule)
         _api.check_in_list(
-            ['away_from_corner', 'away_from_side'], vertex_rule=vertex_rule)
+            ['toward_center', 'away_from_center', 'away_from_corner',
+             'away_from_side'],
+            vertex_rule=vertex_rule)
         _api.check_in_list(
             ['t', 'l', 'r'], center_along=center_along)
 

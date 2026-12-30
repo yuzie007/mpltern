@@ -19,6 +19,8 @@ Points exactly on edges of the triangles were always counted in the upward
 triangles, which made an artificial contrast to the downward triangles.
 They are now assigned more evenly, and this can be controlled by the new option
 ``edge_rule``.
+By default, points on edges are assigned away from the center of the whole triangle and
+those on vertices toward it, which partly compensate each other if points are on both.
 The previous behavior is available with ``edge_rule="upward"``.
 
 See :doc:`gallery <../gallery/statistics/21.tribin_borders>`.

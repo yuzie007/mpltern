@@ -63,9 +63,12 @@ def add_counts(ax, pc):
 # Below, one point is put on each midpoint.
 # The arrows indicate the triangles in which the points are counted.
 #
-# - ``"away_from_corner"`` (default) assigns the points away from the nearest corner,
-#   which mostly gives two edges to each upward triangle and one edge to each
-#   downward triangle.
+# - ``"away_from_center"`` (default) assigns the points away from the center of the
+#   whole triangle.
+# - ``"toward_center"`` assigns the points toward the center of the whole triangle.
+# - ``"away_from_corner"`` assigns the points away from the nearest corner, which
+#   mostly gives two edges to each upward triangle and one edge to each downward
+#   triangle.
 # - ``"away_from_side"`` assigns the points away from the nearest side, which mostly
 #   gives one edge to each upward triangle and two edges to each downward triangle.
 # - ``"upward"`` always assigns the points to the upward triangles.
@@ -77,14 +80,18 @@ def add_counts(ax, pc):
 #
 # All are symmetric with respect to the three axes.
 
-gridsize = 6
+gridsize = 5
 points = np.array(get_integer_triangular_grid(2 * gridsize))
 t, l, r = points[:, (points % 2 == 1).any(axis=0)]
 
-fig = plt.figure(figsize=(10.8, 8.1))
-subfigs = fig.subfigures(2, 2)
+fig = plt.figure(figsize=(10.8, 12.15))
+subfigs = fig.subfigures(3, 2)
 
-edge_rules = ["away_from_corner", "away_from_side", "upward", "downward"]
+edge_rules = [
+    "away_from_center", "toward_center",
+    "away_from_corner", "away_from_side",
+    "upward", "downward",
+]
 for subfig, edge_rule in zip(subfigs.flat, edge_rules):
     subfig.subplots_adjust(left=0.0625, right=0.8375)
     ax = subfig.add_subplot(projection="ternary", ternary_sum=2 * gridsize)
@@ -113,22 +120,28 @@ plt.show()
 # With ``ternary_sum`` equal to ``gridsize``, the vertices have integer coordinates.
 # Below, one point is put on each vertex.
 #
+# - ``"toward_center"`` (default) assigns the points toward the center of the whole
+#   triangle.
+# - ``"away_from_center"`` assigns the points away from the center of the whole
+#   triangle, except for those in the middle of the sides, where two triangles are
+#   equally far, and the one between them is selected.
 # - ``"away_from_corner"`` assigns the points away from the nearest corner, which
 #   mostly selects upward triangles.
-# - ``"away_from_side"`` (default) assigns the points away from the nearest side,
-#   which mostly selects downward triangles.
+# - ``"away_from_side"`` assigns the points away from the nearest side, which mostly
+#   selects downward triangles.
 #
-# Both are symmetric with respect to the three axes.
-# The defaults of ``edge_rule`` and ``vertex_rule`` are different so that their
-# preferences for upward and downward triangles partly cancel.
+# All are symmetric with respect to the three axes.
 
 gridsize = 5
 t, l, r = get_integer_triangular_grid(gridsize)
 
-fig = plt.figure(figsize=(10.8, 4.05))
-subfigs = fig.subfigures(1, 2)
+fig = plt.figure(figsize=(10.8, 8.1))
+subfigs = fig.subfigures(2, 2)
 
-vertex_rules = ["away_from_corner", "away_from_side"]
+vertex_rules = [
+    "toward_center", "away_from_center",
+    "away_from_corner", "away_from_side",
+]
 for subfig, vertex_rule in zip(subfigs.flat, vertex_rules):
     subfig.subplots_adjust(left=0.0625, right=0.8375)
     ax = subfig.add_subplot(projection="ternary", ternary_sum=gridsize)
@@ -151,6 +164,35 @@ for subfig, vertex_rule in zip(subfigs.flat, vertex_rules):
 plt.show()
 
 # %%
+# Edges and vertices
+# ------------------
+#
+# The defaults of ``edge_rule`` and ``vertex_rule`` are complementary.
+# If one point is put on each vertex and on each midpoint of the edges, all the
+# triangles get two points except for those on the sides, which have more points on
+# their borders, and for one at or next to the center.
+
+gridsize = 7
+t, l, r = get_integer_triangular_grid(2 * gridsize)
+
+fig = plt.figure()
+fig.subplots_adjust(left=0.0625, right=0.8375)
+ax = fig.add_subplot(projection="ternary", ternary_sum=2 * gridsize)
+pc = ax.tribin(
+    t, l, r, gridsize=gridsize, cmap="Blues", vmin=0, vmax=4, edgecolors="k")
+ax.scatter(t, l, r, s=10, color="C3", clip_on=False, zorder=3)
+draw_arrows(ax, t, l, r, gridsize)
+add_counts(ax, pc)
+for axis in [ax.taxis, ax.laxis, ax.raxis]:
+    axis.set_major_locator(MultipleLocator(2))
+
+cax = ax.inset_axes([1.05, 0.1, 0.05, 0.9], transform=ax.transAxes)
+colorbar = fig.colorbar(pc, cax=cax, ticks=range(5))
+colorbar.set_label("Count", rotation=270, va="baseline")
+
+plt.show()
+
+# %%
 # ``center_along``
 # ----------------
 #
@@ -163,10 +205,10 @@ plt.show()
 gridsize = 3
 t = l = r = np.array([1])
 
-fig = plt.figure(figsize=(10.8, 7.2))
-subfigs = fig.subfigures(2, 3)
+fig = plt.figure(figsize=(10.8, 14.4))
+subfigs = fig.subfigures(4, 3)
 
-for i, vertex_rule in enumerate(["away_from_corner", "away_from_side"]):
+for i, vertex_rule in enumerate(vertex_rules):
     for j, center_along in enumerate(["t", "l", "r"]):
         subfigs[i, j].subplots_adjust(left=0.1125, right=0.8875)
         ax = subfigs[i, j].add_subplot(projection="ternary", ternary_sum=gridsize)
