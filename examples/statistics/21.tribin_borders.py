@@ -39,7 +39,9 @@ def draw_arrows(ax, t, l, r, gridsize, **kwargs):
     dt, dl, dr = (scale * (c - x) for c, x in zip(centers, (t, l, r)))
     ax.quiver(
         t, l, r, dt, dl, dr, color="C3",
-        angles="xy", scale_units="xy", scale=1, width=0.008,
+        angles="xy", scale_units="xy", scale=1,
+        # small enough that `quiver` does not shrink the heads of short arrows
+        width=0.036 / gridsize, headlength=4, headaxislength=3.5,
         clip_on=False, zorder=3,
     )
 

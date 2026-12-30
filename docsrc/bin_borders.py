@@ -45,21 +45,19 @@ def add_ternary(subfig, ternary_sum, title, **kwargs):
     return ax
 
 
-def draw_arrows(ax, points, bins, gridsize, length):
+def draw_arrows(ax, points, bins, gridsize):
     """Draw arrows from points toward the centers of the selected bins.
 
-    ``length`` is in units of the grid spacing, and the width also scales with it.
-    The arrows from the points outside the triangle are shown in gray.
+    Those from the points outside the triangle are shown in gray.
     """
-    spacing = ax.ternary_sum / gridsize
     shift = (gridsize - bins.sum(axis=0)) / 3  # from the indices to the center
-    vectors = (bins + shift) * spacing - points
-    vectors *= length * spacing / np.sqrt(0.5 * (vectors ** 2).sum(axis=0))
+    vectors = 0.6 * ((bins + shift) * ax.ternary_sum / gridsize - points)
     colors = np.where(points.min(axis=0) < 0, "C7", "C3")
     ax.quiver(
-        *points, *vectors, color=colors, width=0.036 / gridsize,
-        headlength=4, headaxislength=3.5,
-        angles="xy", scale_units="xy", scale=1, clip_on=False, zorder=3)
+        *points, *vectors, color=colors, clip_on=False, zorder=3,
+        angles="xy", scale_units="xy", scale=1,
+        # small enough that `quiver` does not shrink the heads of short arrows
+        width=0.036 / gridsize, headlength=4, headaxislength=3.5)
     ax.scatter(*points, color=colors, s=5, clip_on=False, zorder=3)
 
 
@@ -95,7 +93,7 @@ def draw_hexbin(ax, gridsize, offsets, **kwargs):
     pc = ax.hexbin(
         *points[:, points.min(axis=0) >= 0], gridsize=gridsize, edgecolors="gray",
         clip_on=False, **kwargs)
-    draw_arrows(ax, points, bins, gridsize, 0.32)
+    draw_arrows(ax, points, bins, gridsize)
 
     # Use the colors for the arrangements and show the counts by texts.
     colors = [EDGE_COLOR] * n
@@ -151,7 +149,7 @@ def draw_tribin(ax, gridsize, points, **kwargs):
             ha="center", va="center_baseline", zorder=4)
     bins = np.array(tribin_helpers.calc_ternary_indices(
         *points, gridsize, (0, total) * 3, **kwargs)[3:])
-    draw_arrows(ax, points, bins, gridsize, 0.21)
+    draw_arrows(ax, points, bins, gridsize)
 
 
 def plot_tribin_edges():
