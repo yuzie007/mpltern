@@ -13,12 +13,16 @@ See the gallery for how to use the options for
 :doc:`hexbin <gallery/statistics/20.hexbin_borders>` and
 :doc:`tribin <gallery/statistics/21.tribin_borders>`.
 
-This matters only if you intentionally put points on the borders, e.g., on a regular
-grid, and also avoid rounding errors of floating-point numbers.
-Otherwise, even points meant to be on the borders may be slightly off and are then
-simply counted in the bins where they are.
 For continuously distributed data, for which ``ax.hexbin`` and ``ax.tribin`` are mainly
-meant, points are rarely exactly on the borders.
+meant, this hardly matters, because such data rarely have points exactly on the borders.
+
+It matters if you intentionally put points on the borders, e.g., on a regular grid.
+Note that the coordinates must then be free from rounding errors of floating-point
+numbers, e.g., by using integers, half-integers, or, in general, integers divided by
+powers of two.
+The grid spacing should also be such a number, e.g., an integer by setting
+``ternary_sum`` to a multiple of ``gridsize``.
+Otherwise, the points are slightly inside one of the bins and are simply counted there.
 
 As a reference, we consider the *equal split*, where each point is split equally
 among the bins sharing it.
