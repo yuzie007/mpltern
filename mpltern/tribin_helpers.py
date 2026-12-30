@@ -8,7 +8,8 @@ def calc_ternary_indices(
     r,
     gridsize: int,
     extent: Sequence[float],
-    vertex_away_from: str = "corner",
+    edge_rule: str = "away_from_corner",
+    vertex_rule: str = "away_from_side",
     center_along: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
@@ -28,10 +29,55 @@ def calc_ternary_indices(
     il = np.floor(fl).astype(int)
     ir = np.floor(fr).astype(int)
 
-    it, il, ir = _assign_vertices(
-        it, il, ir, gridsize, vertex_away_from, center_along)
+    on_edges = np.array([ft == it, fl == il, fr == ir])
+    it, il, ir = _assign_edges(it, il, ir, on_edges, gridsize, edge_rule)
+
+    it, il, ir = _assign_vertices(it, il, ir, gridsize, vertex_rule, center_along)
 
     return st, sl, sr, it, il, ir
+
+
+def _assign_edges(it, il, ir, on_edges, gridsize: int, edge_rule: str):
+    """Assign points on grid edges to one of the two adjacent triangles.
+
+    On a grid edge, except for its ends, exactly one of the coordinates is an
+    integer, and the floored coordinates are the indices of the adjacent upward
+    triangle. The point is either kept there or moved one step back along the axis
+    with the integer coordinate, i.e., into the adjacent downward triangle. This is
+    selected by the index for this axis according to ``edge_rule``.
+
+    - "away_from_corner": moved if it is the largest index and kept otherwise. The
+      point thus goes away from the nearest corner of the whole triangle.
+    - "away_from_side": kept if it is the smallest index and moved otherwise. The
+      point thus goes away from the nearest side of the whole triangle.
+    - "upward": always kept. The lower limits of the indices are thus inclusive and
+      the upper ones exclusive, like the bins of `numpy.histogram`.
+    - "downward": always moved.
+
+    All are symmetric with respect to the three axes and mirror-symmetric.
+
+    The points on the sides of the whole triangle are always kept, since there are no
+    downward triangles outside.
+    """
+    indices = np.array([it, il, ir])
+
+    if edge_rule == "away_from_corner":
+        is_moved = indices == indices.max(axis=0)
+    elif edge_rule == "away_from_side":
+        is_moved = indices > indices.min(axis=0)
+    elif edge_rule == "upward":
+        is_moved = np.zeros_like(indices, dtype=bool)
+    elif edge_rule == "downward":
+        is_moved = np.ones_like(indices, dtype=bool)
+    else:
+        raise ValueError(f"Unknown edge_rule: {edge_rule!r}")
+
+    is_moved &= indices != 0  # sides of the whole triangle
+
+    is_edge = (on_edges.sum(axis=0) == 1) & (it + il + ir == gridsize - 1)
+    step_t, step_l, step_r = is_moved & on_edges & is_edge
+
+    return it - step_t, il - step_l, ir - step_r
 
 
 def _assign_vertices(
@@ -39,7 +85,7 @@ def _assign_vertices(
     il,
     ir,
     gridsize: int,
-    vertex_away_from: str,
+    vertex_rule: str,
     center_along: str,
 ):
     """Assign points on grid vertices to one of the adjacent triangles.
@@ -50,22 +96,22 @@ def _assign_vertices(
 
     Such a point is moved one step back along one axis, i.e., into an upward
     triangle, or along two axes, i.e., into a downward triangle. The axes are
-    selected according to ``vertex_away_from``.
+    selected according to ``vertex_rule``.
 
-    - "corner": the axis with the largest index, or both if two axes tie. The
-      point is thus moved away from the nearest corner of the whole triangle.
-    - "side": all the axes with indices above the smallest one. The point is thus
-      moved away from the nearest side of the whole triangle.
+    - "away_from_corner": the axis with the largest index, or both if two axes tie.
+      The point is thus moved away from the nearest corner of the whole triangle.
+    - "away_from_side": all the axes with indices above the smallest one. The point
+      is thus moved away from the nearest side of the whole triangle.
 
     The options differ only when all the three indices are different. Both are
     symmetric with respect to the three axes and include the corners of the
     whole triangle.
 
     The only exception is the center, where all the three indices are equal.
-    There, the point is moved along the two axes other than
-    ``center_along`` for "corner" and along ``center_along`` for
-    "side", i.e., into a downward and an upward triangle, respectively, which are
-    the ones not selected for the surrounding vertices.
+    There, the point is moved along the two axes other than ``center_along`` for
+    "away_from_corner" and along ``center_along`` for "away_from_side", i.e., into a
+    downward and an upward triangle, respectively, which are the ones not selected
+    for the surrounding vertices.
     """
     if center_along not in ("t", "l", "r"):
         raise ValueError(f"Unknown center_along: {center_along!r}")
@@ -73,14 +119,14 @@ def _assign_vertices(
     is_vertex = it + il + ir == gridsize
     is_center = is_vertex & (it == il) & (il == ir)
 
-    if vertex_away_from == "corner":
+    if vertex_rule == "away_from_corner":
         threshold = np.maximum(np.maximum(it, il), ir)
         center_steps = [axis != center_along for axis in "tlr"]
-    elif vertex_away_from == "side":
+    elif vertex_rule == "away_from_side":
         threshold = np.minimum(np.minimum(it, il), ir) + 1
         center_steps = [axis == center_along for axis in "tlr"]
     else:
-        raise ValueError(f"Unknown vertex_away_from: {vertex_away_from!r}")
+        raise ValueError(f"Unknown vertex_rule: {vertex_rule!r}")
     step_t = np.where(is_center, center_steps[0], is_vertex & (it >= threshold))
     step_l = np.where(is_center, center_steps[1], is_vertex & (il >= threshold))
     step_r = np.where(is_center, center_steps[2], is_vertex & (ir >= threshold))
