@@ -396,7 +396,7 @@ class TernaryAxesBase(Axes):
         axis : {'both', 't', 'l', 'r'}, optional
             The axis to apply the changes on.
 
-        **kwargs : `~matplotlib.lines.Line2D` properties
+        **kwargs : `matplotlib.lines.Line2D` properties
             Define the line properties of the grid, e.g.::
 
                 grid(color='r', linestyle='-', linewidth=2)
@@ -405,9 +405,9 @@ class TernaryAxesBase(Axes):
         -----
         The axis is drawn as a unit, so the effective zorder for drawing the
         grid is determined by the zorder of each axis, not by the zorder of the
-        `.Line2D` objects comprising the grid.  Therefore, to set grid zorder,
-        use `.set_axisbelow` or, for more control, call the
-        `~.Artist.set_zorder` method of each axis.
+        `matplotlib.lines.Line2D` objects comprising the grid.  Therefore, to set
+        grid zorder, use `matplotlib.axes.Axes.set_axisbelow` or, for more control,
+        call the `matplotlib.artist.Artist.set_zorder` method of each axis.
         """
         _api.check_in_list(['t', 'l', 'r', 'both'], axis=axis)
         if axis in ['t', 'both']:
@@ -471,12 +471,13 @@ class TernaryAxesBase(Axes):
 
         Other Parameters
         ----------------
-        **kwargs : `.Text` properties
-            `.Text` properties control the appearance of the label.
+        **kwargs : `matplotlib.text.Text` properties
+            `matplotlib.text.Text` properties control the appearance of the label.
 
         See Also
         --------
-        text : Documents the properties supported by `.Text`.
+        matplotlib.axes.Axes.text : Documents the properties supported by
+            `matplotlib.text.Text`.
         """
         if labelpad is not None:
             self.taxis.labelpad = labelpad
@@ -529,12 +530,13 @@ class TernaryAxesBase(Axes):
 
         Other Parameters
         ----------------
-        **kwargs : `.Text` properties
-            `.Text` properties control the appearance of the label.
+        **kwargs : `matplotlib.text.Text` properties
+            `matplotlib.text.Text` properties control the appearance of the label.
 
         See Also
         --------
-        text : Documents the properties supported by `.Text`.
+        matplotlib.axes.Axes.text : Documents the properties supported by
+            `matplotlib.text.Text`.
         """
         if labelpad is not None:
             self.laxis.labelpad = labelpad
@@ -587,12 +589,13 @@ class TernaryAxesBase(Axes):
 
         Other Parameters
         ----------------
-        **kwargs : `.Text` properties
-            `.Text` properties control the appearance of the label.
+        **kwargs : `matplotlib.text.Text` properties
+            `matplotlib.text.Text` properties control the appearance of the label.
 
         See Also
         --------
-        text : Documents the properties supported by `.Text`.
+        matplotlib.axes.Axes.text : Documents the properties supported by
+            `matplotlib.text.Text`.
         """
         if labelpad is not None:
             self.raxis.labelpad = labelpad

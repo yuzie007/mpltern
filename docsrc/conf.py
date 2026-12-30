@@ -79,6 +79,7 @@ os.environ.pop("DISPLAY", None)
 
 intersphinx_mapping = {
     'matplotlib': ('https://matplotlib.org/stable/', None),
+    'numpy': ('https://numpy.org/doc/stable/', None),
 }
 
 

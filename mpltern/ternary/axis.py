@@ -57,28 +57,29 @@ class TernaryAxis(XAxis):
         Parameters
         ----------
         ticks : list of floats
-            List of tick locations.  The axis `.Locator` is replaced by a
-            `~.ticker.FixedLocator`.
+            List of tick locations.  The axis `matplotlib.ticker.Locator` is
+            replaced by a `matplotlib.ticker.FixedLocator`.
 
             Some tick formatters will not label arbitrary tick positions;
             e.g. log formatters only label decade ticks by default. In
             such a case you can set a formatter explicitly on the axis
-            using `.Axis.set_major_formatter` or provide formatted
+            using `matplotlib.axis.Axis.set_major_formatter` or provide formatted
             *labels* yourself.
         labels : list of str, optional
             List of tick labels. If not set, the labels are generated with
-            the axis tick `.Formatter`.
+            the axis tick `matplotlib.ticker.Formatter`.
         minor : bool, default: False
             If ``False``, set the major ticks; if ``True``, the minor ticks.
         **kwargs
-            `.Text` properties for the labels. These take effect only if you
-            pass *labels*. In other cases, please use `~.Axes.tick_params`.
+            `matplotlib.text.Text` properties for the labels. These take effect only
+            if you pass *labels*. In other cases, please use
+            `~mpltern.ternary.TernaryAxes.tick_params`.
 
         Notes
         -----
         Unlike Matplotlib, the view limits are *not* expanded. To achieve this
         behavior, `set_ticks` is implemented in the same way as Matplotlib,
-        while `_set_tick_locations` are modified.
+        while ``_set_tick_locations`` are modified.
         """
         if labels is None and kwargs:
             raise ValueError('labels argument cannot be None when '
