@@ -55,6 +55,15 @@ class TernaryAxesBase(Axes):
     _axis_names = ("x", "y", "t", "l", "r")
     _shared_axes = {name: cbook.Grouper() for name in _axis_names}
 
+    #: The *t* axis, an instance of a subclass of `.TernaryAxis`.
+    taxis: TAxis
+
+    #: The *l* axis, an instance of a subclass of `.TernaryAxis`.
+    laxis: LAxis
+
+    #: The *r* axis, an instance of a subclass of `.TernaryAxis`.
+    raxis: RAxis
+
     def __init__(self, *args, ternary_sum: float = 1.0, corners=None,
                  rotation: float = None, **kwargs):
         """Build a TernaryAxes in a figure.

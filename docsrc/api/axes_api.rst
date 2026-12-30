@@ -4,6 +4,9 @@
 
 .. autoclass:: mpltern.ternary.TernaryAxes
 
+   .. autoattribute:: mpltern.ternary.TernaryAxes.taxis
+   .. autoattribute:: mpltern.ternary.TernaryAxes.laxis
+   .. autoattribute:: mpltern.ternary.TernaryAxes.raxis
    .. automethod:: mpltern.ternary.TernaryAxes.get_taxis_transform
    .. automethod:: mpltern.ternary.TernaryAxes.get_laxis_transform
    .. automethod:: mpltern.ternary.TernaryAxes.get_raxis_transform
