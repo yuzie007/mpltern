@@ -210,3 +210,19 @@ def test_hexagonal_extent(vmin, vmax, ternary_sum):
     is_inside = np.min([t, l, r], axis=0) >= vmin
     assert pc_ref.get_array().sum() >= np.count_nonzero(is_inside)
     np.testing.assert_array_equal(pc.get_array(), pc_ref.get_array())
+
+
+@pytest.mark.parametrize("ternary_sum", [1.0, -1.0])
+def test_swapped_extent(ternary_sum):
+    """Test if the order of the two limits for each axis does not matter."""
+    np.random.seed(19680801)
+    t, l, r = np.random.dirichlet(alpha=(2.0, 2.0, 2.0), size=200).T
+    vmin, vmax = 0.1 * ternary_sum, 0.7 * ternary_sum
+
+    ax = plt.figure().add_subplot(projection="ternary", ternary_sum=ternary_sum)
+    extent = [vmin, vmax, vmin, vmax, vmin, vmax]
+    pc_ref = ax.tribin(t, l, r, gridsize=10, extent=extent)
+    extent = [vmin, vmax, vmax, vmin, vmin, vmax]
+    pc = ax.tribin(t, l, r, gridsize=10, extent=extent)
+
+    np.testing.assert_array_equal(pc.get_array(), pc_ref.get_array())

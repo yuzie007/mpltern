@@ -7,7 +7,11 @@ import numpy as np
 from matplotlib import _api, _preprocess_data, cbook
 
 from mpltern import hexbin_helpers, tribin_helpers
-from mpltern._ternary_helpers import calc_triangular_max, normalize_tlr
+from mpltern._ternary_helpers import (
+    calc_triangular_max,
+    normalize_tlr,
+    sort_ternary_lim,
+)
 from mpltern._ternary_parsers import (
     parse_ternary_multiple,
     parse_ternary_single,
@@ -388,6 +392,7 @@ class TernaryAxes(TernaryAxesBase):
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
             The default is from 0 to *ternary_sum* for all the three axes,
             irrespective of the limits of the axes.
+            The order of the two limits for each axis does not matter.
             If the given limits do not form a triangle but, e.g., a hexagon, the
             bins are made in the triangle given by the lower limits, and
             *gridsize* is for this triangle.
@@ -502,7 +507,7 @@ class TernaryAxes(TernaryAxesBase):
         if extent is None:
             extent = (0.0, ternary_sum) * 3
         # The bins are made in the triangle given by the lower limits.
-        tmin, _, lmin, _, rmin, _ = extent
+        tmin, _, lmin, _, rmin, _ = sort_ternary_lim(*extent, ternary_sum)
         tmax, lmax, rmax = calc_triangular_max(tmin, lmin, rmin, ternary_sum)
 
         # number of hexagons
@@ -676,6 +681,7 @@ class TernaryAxes(TernaryAxesBase):
             The limits of the bins (tmin, tmax, lmin, lmax, rmin, rmax).
             The default is from 0 to *ternary_sum* for all the three axes,
             irrespective of the limits of the axes.
+            The order of the two limits for each axis does not matter.
             If the given limits do not form a triangle but, e.g., a hexagon, the
             bins are made in the triangle given by the lower limits, and
             *gridsize* is for this triangle.
@@ -825,7 +831,7 @@ class TernaryAxes(TernaryAxesBase):
         if extent is None:
             extent = (0.0, ternary_sum) * 3
         # The bins are made in the triangle given by the lower limits.
-        tmin, _, lmin, _, rmin, _ = extent
+        tmin, _, lmin, _, rmin, _ = sort_ternary_lim(*extent, ternary_sum)
         tmax, lmax, rmax = calc_triangular_max(tmin, lmin, rmin, ternary_sum)
 
         # number of triangles

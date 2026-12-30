@@ -1,6 +1,19 @@
 """Helper functions for ternary coordinates."""
 
 
+def sort_ternary_lim(tmin, tmax, lmin, lmax, rmin, rmax, ternary_sum):
+    """Sort the two limits for each axis.
+
+    The order is ascending for positive *ternary_sum* and descending for negative
+    *ternary_sum*, e.g., (0, 1) and (0, -1) for the whole triangle.
+    """
+    reverse = ternary_sum < 0.0
+    tmin, tmax = sorted((tmin, tmax), reverse=reverse)
+    lmin, lmax = sorted((lmin, lmax), reverse=reverse)
+    rmin, rmax = sorted((rmin, rmax), reverse=reverse)
+    return tmin, tmax, lmin, lmax, rmin, rmax
+
+
 def calc_triangular_max(tmin, lmin, rmin, ternary_sum):
     """Calculate the upper limits of the triangle given by the lower limits.
 

@@ -9,7 +9,7 @@ import numpy as np
 from matplotlib import _api, cbook
 from matplotlib.axes import Axes
 
-from mpltern._ternary_helpers import calc_triangular_max
+from mpltern._ternary_helpers import calc_triangular_max, sort_ternary_lim
 from mpltern.ternary.axis import LAxis, RAxis, TAxis
 from mpltern.ternary.spines import Spine
 from mpltern.ternary.transforms import (
@@ -681,12 +681,9 @@ class TernaryAxesBase(Axes):
             - ``'none'``: The plotting region is simply cropped (or expanded).
         """
         _api.check_in_list(['rectangle', 'triangle', 'none'], fit=fit)
-        if np.sign(tmax - tmin) != np.sign(self.ternary_sum):
-            tmin, tmax = tmax, tmin
-        if np.sign(lmax - lmin) != np.sign(self.ternary_sum):
-            lmin, lmax = lmax, lmin
-        if np.sign(rmax - rmin) != np.sign(self.ternary_sum):
-            rmin, rmax = rmax, rmin
+        tmin, tmax, lmin, lmax, rmin, rmax = sort_ternary_lim(
+            tmin, tmax, lmin, lmax, rmin, rmax, self.ternary_sum
+        )
 
         boxin = self._create_bbox_from_ternary_lim("none")
 
