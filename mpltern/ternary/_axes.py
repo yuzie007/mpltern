@@ -50,10 +50,8 @@ class TernaryAxes(TernaryAxesBase):
         Other Parameters
         ----------------
         **kwargs
-            Valid keyword arguments are `.Line2D` properties, except for
-            'transform':
-
-            %(Line2D:kwdoc)s
+            Valid keyword arguments are `~matplotlib.lines.Line2D` properties,
+            except for 'transform'.
 
         See Also
         --------
@@ -92,10 +90,8 @@ class TernaryAxes(TernaryAxesBase):
         Other Parameters
         ----------------
         **kwargs
-            Valid keyword arguments are `.Line2D` properties, except for
-            'transform':
-
-            %(Line2D:kwdoc)s
+            Valid keyword arguments are `~matplotlib.lines.Line2D` properties,
+            except for 'transform'.
 
         See Also
         --------
@@ -134,10 +130,8 @@ class TernaryAxes(TernaryAxesBase):
         Other Parameters
         ----------------
         **kwargs
-            Valid keyword arguments are `.Line2D` properties, except for
-            'transform':
-
-            %(Line2D:kwdoc)s
+            Valid keyword arguments are `~matplotlib.lines.Line2D` properties,
+            except for 'transform'.
 
         See Also
         --------
@@ -177,7 +171,7 @@ class TernaryAxes(TernaryAxesBase):
         Other Parameters
         ----------------
         **kwargs
-            Valid keyword arguments are `.Line2D` properties.
+            Valid keyword arguments are `~matplotlib.lines.Line2D` properties.
             If *transform* is for two-dimensional coordinates, e.g.,
             ``ax.transAxes``, *xy1*, *xy2*, and *slope* are given in the same
             way as for `matplotlib.axes.Axes.axline`.
@@ -245,8 +239,6 @@ class TernaryAxes(TernaryAxesBase):
         ----------------
         **kwargs : `~matplotlib.patches.Polygon` properties
 
-        %(Polygon:kwdoc)s
-
         See Also
         --------
         axlspan : Add a span for the left coordinate.
@@ -284,8 +276,6 @@ class TernaryAxes(TernaryAxesBase):
         ----------------
         **kwargs : `~matplotlib.patches.Polygon` properties
 
-        %(Polygon:kwdoc)s
-
         See Also
         --------
         axtspan : Add a span for the top coordinate.
@@ -322,8 +312,6 @@ class TernaryAxes(TernaryAxesBase):
         Other Parameters
         ----------------
         **kwargs : `~matplotlib.patches.Polygon` properties
-
-        %(Polygon:kwdoc)s
 
         See Also
         --------
@@ -480,9 +468,8 @@ class TernaryAxes(TernaryAxesBase):
             DATA_PARAMETER_PLACEHOLDER
 
         **kwargs : `~matplotlib.collections.PolyCollection` properties
-            All other keyword arguments are passed on to `.PolyCollection`:
-
-            %(PolyCollection:kwdoc)s
+            All other keyword arguments are passed on to
+            `~matplotlib.collections.PolyCollection`.
 
         See Also
         --------
@@ -794,9 +781,8 @@ class TernaryAxes(TernaryAxesBase):
             DATA_PARAMETER_PLACEHOLDER
 
         **kwargs : `~matplotlib.collections.PolyCollection` properties
-            All other keyword arguments are passed on to `.PolyCollection`:
-
-            %(PolyCollection:kwdoc)s
+            All other keyword arguments are passed on to
+            `~matplotlib.collections.PolyCollection`.
 
         See Also
         --------

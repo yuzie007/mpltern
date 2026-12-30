@@ -396,14 +396,10 @@ class TernaryAxesBase(Axes):
         axis : {'both', 't', 'l', 'r'}, optional
             The axis to apply the changes on.
 
-        **kwargs : `.Line2D` properties
+        **kwargs : `~matplotlib.lines.Line2D` properties
             Define the line properties of the grid, e.g.::
 
                 grid(color='r', linestyle='-', linewidth=2)
-
-            Valid keyword arguments are:
-
-            %(Line2D:kwdoc)s
 
         Notes
         -----
