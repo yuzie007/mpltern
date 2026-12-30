@@ -8,8 +8,8 @@ def calc_ternary_indices(
     r,
     gridsize: int,
     extent: Sequence[float],
-    edge_rule: str = "away_from_corner",
-    vertex_rule: str = "away_from_side",
+    edge_rule: str = "away_from_center",
+    vertex_rule: str = "toward_center",
     center_along: str = "t",
 ):
     tmin, tmax, lmin, lmax, rmin, rmax = extent
@@ -46,6 +46,12 @@ def _assign_edges(it, il, ir, on_edges, gridsize: int, edge_rule: str):
     with the integer coordinate, i.e., into the adjacent downward triangle. This is
     selected by the index for this axis according to ``edge_rule``.
 
+    - "away_from_center": moved if it is at most ``gridsize / 3``, i.e., the index of
+      the center, and kept otherwise. The point thus goes away from the center of the
+      whole triangle. If the edge is on a line through the center, both the triangles
+      are equally far, and the downward one is selected.
+    - "toward_center": the opposite of "away_from_center", i.e., moved if it is above
+      ``gridsize / 3`` and kept otherwise.
     - "away_from_corner": moved if it is the largest index and kept otherwise. The
       point thus goes away from the nearest corner of the whole triangle.
     - "away_from_side": kept if it is the smallest index and moved otherwise. The
@@ -61,7 +67,11 @@ def _assign_edges(it, il, ir, on_edges, gridsize: int, edge_rule: str):
     """
     indices = np.array([it, il, ir])
 
-    if edge_rule == "away_from_corner":
+    if edge_rule == "away_from_center":
+        is_moved = 3 * indices <= gridsize
+    elif edge_rule == "toward_center":
+        is_moved = 3 * indices > gridsize
+    elif edge_rule == "away_from_corner":
         is_moved = indices == indices.max(axis=0)
     elif edge_rule == "away_from_side":
         is_moved = indices > indices.min(axis=0)
@@ -98,38 +108,63 @@ def _assign_vertices(
     triangle, or along two axes, i.e., into a downward triangle. The axes are
     selected according to ``vertex_rule``.
 
+    - "toward_center": all the axes with indices above ``gridsize / 3``, i.e., the
+      index of the center. The point is thus moved into the triangle nearest to the
+      center of the whole triangle. If an index is equal to ``gridsize / 3``, an
+      upward and a downward triangle are equally near, and the upward one is selected.
+    - "away_from_center": the opposite of "toward_center", i.e., all the axes with
+      indices of at most ``gridsize / 3``. On the sides of the whole triangle, this
+      would move the point outside, and hence the axis with the smaller nonzero index
+      is selected, or both if they tie, i.e., in the middle of a side.
     - "away_from_corner": the axis with the largest index, or both if two axes tie.
       The point is thus moved away from the nearest corner of the whole triangle.
     - "away_from_side": all the axes with indices above the smallest one. The point
       is thus moved away from the nearest side of the whole triangle.
 
-    The options differ only when all the three indices are different. Both are
+    The options differ only when all the three indices are different. All are
     symmetric with respect to the three axes and include the corners of the
     whole triangle.
 
+    "toward_center" is complementary to the edge rule "away_from_center". If the points
+    are on all the vertices and the midpoints of all the edges, each triangle not on
+    the sides of the whole triangle gets two points in total, except for one at or
+    next to the center, which gets three.
+
     The only exception is the center, where all the three indices are equal.
     There, the point is moved along the two axes other than ``center_along`` for
-    "away_from_corner" and along ``center_along`` for "away_from_side", i.e., into a
-    downward and an upward triangle, respectively, which are the ones not selected
-    for the surrounding vertices.
+    "toward_center" and "away_from_corner", i.e., into a downward triangle, and along
+    ``center_along`` for "away_from_center" and "away_from_side", i.e., into an upward
+    triangle.
     """
     if center_along not in ("t", "l", "r"):
         raise ValueError(f"Unknown center_along: {center_along!r}")
 
+    indices = np.array([it, il, ir])
+
+    if vertex_rule == "toward_center":
+        is_moved = 3 * indices > gridsize
+    elif vertex_rule == "away_from_center":
+        is_moved = 3 * indices <= gridsize
+        # On the sides, the above would move the points outside the whole triangle.
+        is_side = (indices == 0).any(axis=0)
+        smallest = np.where(indices == 0, gridsize, indices).min(axis=0)
+        is_moved = np.where(is_side, indices == smallest, is_moved)
+    elif vertex_rule == "away_from_corner":
+        is_moved = indices == indices.max(axis=0)
+    elif vertex_rule == "away_from_side":
+        is_moved = indices > indices.min(axis=0)
+    else:
+        raise ValueError(f"Unknown vertex_rule: {vertex_rule!r}")
+
     is_vertex = it + il + ir == gridsize
     is_center = is_vertex & (it == il) & (il == ir)
 
-    if vertex_rule == "away_from_corner":
-        threshold = np.maximum(np.maximum(it, il), ir)
-        center_steps = [axis != center_along for axis in "tlr"]
-    elif vertex_rule == "away_from_side":
-        threshold = np.minimum(np.minimum(it, il), ir) + 1
-        center_steps = [axis == center_along for axis in "tlr"]
-    else:
-        raise ValueError(f"Unknown vertex_rule: {vertex_rule!r}")
-    step_t = np.where(is_center, center_steps[0], is_vertex & (it >= threshold))
-    step_l = np.where(is_center, center_steps[1], is_vertex & (il >= threshold))
-    step_r = np.where(is_center, center_steps[2], is_vertex & (ir >= threshold))
+    is_along = np.array([axis == center_along for axis in "tlr"])
+    if vertex_rule in ("toward_center", "away_from_corner"):
+        is_along = ~is_along
+    is_along = is_along.reshape((3,) + (1,) * is_center.ndim)
+
+    step_t, step_l, step_r = np.where(is_center, is_along, is_moved & is_vertex)
 
     return it - step_t, il - step_l, ir - step_r
 
